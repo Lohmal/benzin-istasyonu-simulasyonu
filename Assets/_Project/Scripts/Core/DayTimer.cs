@@ -14,6 +14,9 @@ namespace BenzinIstasyonu
         [SerializeField] TMPro.TMP_Text timeText;
         [SerializeField] DayOverPanel dayOverPanel;
 
+        [Tooltip("Günün olayını ekranın ortasında duyurur (isteğe bağlı)")]
+        [SerializeField] Juice juice;
+
         public const string DayKey = "bi_gun";
 
         float timeLeft;
@@ -25,6 +28,8 @@ namespace BenzinIstasyonu
         {
             timeLeft = dayLength;
             lastCoins = CoinWallet.Coins;
+            DayEvents.Pick(PlayerPrefs.GetInt(DayKey, 1));
+            if (juice != null && DayEvents.Name != "") juice.ShowBanner(DayEvents.Name);
         }
 
         void OnEnable() => CoinWallet.Changed += OnCoinsChanged;
@@ -55,7 +60,8 @@ namespace BenzinIstasyonu
         void ShowTime()
         {
             int seconds = Mathf.CeilToInt(timeLeft);
-            timeText.text = PlayerPrefs.GetInt(DayKey, 1) + ". Gün  " + seconds / 60 + ":" + (seconds % 60).ToString("00");
+            timeText.text = PlayerPrefs.GetInt(DayKey, 1) + ". Gün  " + seconds / 60 + ":" + (seconds % 60).ToString("00")
+                + (DayEvents.Name == "" ? "" : "\n<size=55%>" + DayEvents.Name + "</size>");
         }
     }
 }

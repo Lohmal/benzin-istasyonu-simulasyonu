@@ -255,14 +255,24 @@ namespace BenzinIstasyonu
         {
             if (coinPrefab != null && coinDropPoint != null)
             {
-                Instantiate(coinPrefab, coinDropPoint.position, Quaternion.identity).SetActive(true);
+                GameObject coin = Instantiate(coinPrefab, coinDropPoint.position, Quaternion.identity);
+                coin.SetActive(true);
+                ApplyDayEvent(coin);
             }
             else if (coinDropPoint != null)
             {
                 // Prefab atanmadıysa sahnede hazır bulunan noktayı kopyalar
                 GameObject newCoin = Instantiate(coinDropPoint.gameObject, coinDropPoint.position, Quaternion.identity);
                 newCoin.SetActive(true);
+                ApplyDayEvent(newCoin);
             }
+        }
+
+        // zam günü ya da VIP araç: coin değeri katlanır
+        private static void ApplyDayEvent(GameObject coin)
+        {
+            CoinPickup pickup = coin.GetComponent<CoinPickup>();
+            if (pickup != null) pickup.Value *= DayEvents.TakeFuelMultiplier();
         }
 
         /// <summary>

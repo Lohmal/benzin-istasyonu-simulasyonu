@@ -52,6 +52,9 @@ namespace BenzinIstasyonu
         public float SpeedMultiplier { get; set; } = 1f;
         public float JumpMultiplier { get; set; } = 1f;
 
+        // satın alınan koşma hızı yükseltmeleri (SpeedUpgrade) bunu büyütür
+        public float UpgradeMultiplier { get; set; } = 1f;
+
         void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -92,7 +95,7 @@ namespace BenzinIstasyonu
             // Havadayken yerçekimi birikir.
             verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 velocity = move * moveSpeed * SpeedMultiplier + Vector3.up * verticalVelocity;
+            Vector3 velocity = move * moveSpeed * SpeedMultiplier * UpgradeMultiplier + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
         }
 
