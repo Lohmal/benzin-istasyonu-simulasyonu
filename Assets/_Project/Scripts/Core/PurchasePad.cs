@@ -36,6 +36,9 @@ namespace BenzinIstasyonu
         [Tooltip("Ödeme ilerledikçe X'te büyüyen dolum çubuğu")]
         [SerializeField] Transform fill;
 
+        /// <summary>Bir kutucuk satın alındığı an (ses, yazı, konfeti için).</summary>
+        public static event System.Action<PurchasePad> Purchased;
+
         static readonly List<PurchasePad> all = new List<PurchasePad>();
 
         Collider trigger;
@@ -123,6 +126,7 @@ namespace BenzinIstasyonu
             foreach (GameObject go in unlocks)
                 if (go != null) go.SetActive(true);
             playerOn = false;
+            Purchased?.Invoke(this);
         }
     }
 }
