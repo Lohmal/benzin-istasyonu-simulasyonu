@@ -80,6 +80,9 @@ namespace BenzinIstasyonu
         void OnEnable() => all.Add(this);
         void OnDisable() => all.Remove(this);
 
+        // Editörde etiket gerçek isim ve fiyatı göstersin.
+        void OnValidate() { if (label != null && !Application.isPlaying) label.text = displayName + "\n" + price; }
+
         void OnTriggerEnter(Collider other)
         {
             if (other.CompareTag("Player")) playerOn = true;
