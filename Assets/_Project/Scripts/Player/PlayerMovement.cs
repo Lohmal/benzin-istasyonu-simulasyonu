@@ -37,6 +37,7 @@ namespace BenzinIstasyonu
         float verticalVelocity;
         float coyoteTimer;      // YENİ
         float jumpBufferTimer;  // YENİ
+        PlayerAnimator anim;    // zıplamayı gövdeye gösterir (yoksa null)
 
         /// <summary>
         /// Başka bir scriptin (ör. ClickToMove) verdiği yürüme yönü.
@@ -54,6 +55,7 @@ namespace BenzinIstasyonu
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            anim = GetComponent<PlayerAnimator>();
             if (Camera.main != null) cameraTransform = Camera.main.transform;
         }
 
@@ -84,6 +86,7 @@ namespace BenzinIstasyonu
                 verticalVelocity = Mathf.Sqrt(jumpHeight * JumpMultiplier * -2f * gravity);
                 jumpBufferTimer = 0f;
                 coyoteTimer = 0f;
+                if (anim != null) anim.Jumped();
             }
 
             // Havadayken yerçekimi birikir.
