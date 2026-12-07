@@ -15,3 +15,4 @@ MonoBehaviour:
   label: "A\u011F\u0131r"
   speedMultiplier: 0.55
   jumpMultiplier: 0.3
+  coins: 5
