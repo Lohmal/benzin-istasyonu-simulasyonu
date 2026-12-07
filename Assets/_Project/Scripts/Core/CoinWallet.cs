@@ -19,6 +19,7 @@ namespace BenzinIstasyonu
         {
             if (amount <= 0) return;
             Coins += amount;
+            Save();
             Changed?.Invoke(Coins);
         }
 
@@ -27,15 +28,20 @@ namespace BenzinIstasyonu
         {
             if (amount < 0 || Coins < amount) return false;
             Coins -= amount;
+            Save();
             Changed?.Invoke(Coins);
             return true;
         }
 
-        // Play'e her girişte bakiye sıfırdan başlasın (kayıt sistemi gelene kadar).
+        const string SaveKey = "bi_coins";
+
+        static void Save() => PlayerPrefs.SetInt(SaveKey, Coins);
+
+        // Play'e her girişte bakiye kayıttan gelir (Editör menüsü: Benzin İstasyonu > Kaydı Sil).
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetOnPlay()
+        static void LoadOnPlay()
         {
-            Coins = 0;
+            Coins = PlayerPrefs.GetInt(SaveKey, 0);
             Changed = null;
         }
     }
