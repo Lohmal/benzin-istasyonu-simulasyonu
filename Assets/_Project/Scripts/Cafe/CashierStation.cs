@@ -36,6 +36,9 @@ namespace BenzinIstasyonu
         [Tooltip("Her coinin değeri")]
         [SerializeField] int coinValue = 10;
 
+        [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
+        [SerializeField] GameObject worker;
+
         Collider zone;
         Collider player;
         bool serving;
@@ -62,13 +65,13 @@ namespace BenzinIstasyonu
             // Oyuncu kapatıldıysa ya da alanın dışına ışınlandıysa artık burada sayılmasın.
             if (player != null && (!player.enabled || !player.gameObject.activeInHierarchy || !zone.bounds.Intersects(player.bounds)))
                 player = null;
-            bool playerHere = player != null;
+            bool playerHere = player != null || WorkerHere;
 
             if (indicator != null) indicator.SetHighlight(playerHere, playerHereColor);
 
             if (customer != null) customer.ShowHint(CanStartOrder);
 
-            if (InteractPressed()) TryStartOrder();
+            if (WorkerHere || InteractPressed()) TryStartOrder();
 
             if (!serving) return;
 
@@ -88,7 +91,9 @@ namespace BenzinIstasyonu
         }
 
         /// <summary>Oyuncu kasada ve müşteri bekliyorsa sipariş başlatılabilir.</summary>
-        public bool CanStartOrder => player != null && !serving && customer != null && customer.IsWaiting;
+        bool WorkerHere => worker != null && worker.activeInHierarchy;
+
+        public bool CanStartOrder => (player != null || WorkerHere) && !serving && customer != null && customer.IsWaiting;
 
         /// <summary>
         /// Siparişi başlatır (tıklama, E tuşu ya da ileride ekrandaki bir düğme çağırır).

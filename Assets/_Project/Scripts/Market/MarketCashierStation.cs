@@ -17,11 +17,17 @@ namespace Market
         [SerializeField] int coinsPerOrder = 2;
         [SerializeField] int coinValue = 10;
 
+        [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
+        [SerializeField] GameObject worker;
+
         bool serving;
         bool hintAcik;
         float progress;
 
-        bool PlayerHere => odemeAlani != null && odemeAlani.OyuncuAlandaMi();
+        bool WorkerHere => worker != null && worker.activeInHierarchy;
+
+        // kasiyer alındıysa oyuncu kasada sayılır
+        bool PlayerHere => WorkerHere || (odemeAlani != null && odemeAlani.OyuncuAlandaMi());
 
         // Müşteri BU kasaya mı geldi?
         bool CustomerAtMyStation => customer != null && customer.Kasa == odemeAlani;
@@ -46,7 +52,7 @@ namespace Market
                 hintAcik = false;
             }
 
-            if (InteractPressed()) TryStartOrder();
+            if (WorkerHere || InteractPressed()) TryStartOrder();
 
             if (!serving) return;
 

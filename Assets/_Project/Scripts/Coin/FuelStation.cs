@@ -24,6 +24,10 @@ namespace BenzinIstasyonu
         [Tooltip("Benzin dolumunun tamamlanması için gereken süre (saniye)")]
         [SerializeField] private float serveDuration = 2.0f;
 
+        [Header("Personel")]
+        [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
+        [SerializeField] GameObject worker;
+
         // Durum Değişkenleri (State Variables)
         private bool isCarInZone = false;           // Araba benzin alanında mı?
         private bool isFueling = false;             // Benzin dolumu devam ediyor mu?
@@ -123,10 +127,11 @@ namespace BenzinIstasyonu
                 }
             }
 
-            // Oyuncu yakındaysa ve dolum henüz başlamadıysa tuş girdisini dinle
-            if (isPlayerNearby && !isFueling)
+            // Pompacı varsa kendisi başlatır; yoksa oyuncu yakındayken tuş girdisini dinle
+            bool hasWorker = worker != null && worker.activeInHierarchy;
+            if ((isPlayerNearby || hasWorker) && !isFueling)
             {
-                if (IsEPressed())
+                if (hasWorker || IsEPressed())
                 {
                     StartFueling();
                 }
