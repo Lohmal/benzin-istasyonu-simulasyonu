@@ -4,6 +4,7 @@ using UnityEngine;
 public class ProductBox : MonoBehaviour
 {
     [SerializeField] private BoxType type;   // hafif mi ağır mı, veri dosyasından geliyor
+    [SerializeField] private Animator animator;   // Pivot'taki animator, düşünce basıklaşsın diye
 
     private Rigidbody rb;
     private Collider box;        // kutunun gövdesi
@@ -39,6 +40,11 @@ public class ProductBox : MonoBehaviour
     public string Label()
     {
         return type != null ? type.Label() : "";
+    }
+        // kolinin yarı boyu. normal koli 0.8 m, ağır koli 1.2 kat büyük
+    public float HalfHeight()
+    {
+        return 0.4f * transform.lossyScale.y;
     }
 
     // düşeli yarım saniye geçtiyse tekrar alınabilir
@@ -87,5 +93,17 @@ public class ProductBox : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
 
         canPickUpAt = Time.time + 0.5f;
+    }
+
+    // yere sertçe düşünce basıklaşma animasyonu
+    void OnCollisionEnter(Collision collision)
+    {
+        // oyun başında raftaki koliler yerine otururken oynamasın
+        if (Time.timeSinceLevelLoad < 1f) return;
+
+        // hafif değmelerde değil, gerçekten düşünce
+        if (collision.relativeVelocity.magnitude < 1.5f) return;
+
+        if (animator != null) animator.SetTrigger("Land");
     }
 }
