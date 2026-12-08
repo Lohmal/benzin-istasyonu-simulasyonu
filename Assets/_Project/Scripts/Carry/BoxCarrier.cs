@@ -100,7 +100,9 @@ public class BoxCarrier : MonoBehaviour
     {
         if (!IsCarrying()) return;
 
-        Vector3 spot = transform.position + transform.forward * putDownDistance + Vector3.up * 0.5f;
+        // kolinin altı yerden 0.3 m yukarıda olsun, büyük küçük her koli aynı yükseklikten düşsün
+        float height = carried.HalfHeight() + 0.3f;
+        Vector3 spot = transform.position + transform.forward * putDownDistance + Vector3.up * height;
         Quaternion facing = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);  // kutu benim baktığım yöne dönük dursun
 
         carried.PutDown(spot, facing);
