@@ -1,0 +1,137 @@
+using System.Collections;
+using UnityEngine;
+
+namespace BenzinIstasyonu
+{
+    /// <summary>
+    /// Oyunun geri bildirimi: para gelince "bling" sesi ve oyuncunun üstünde "+10",
+    /// bir alan ya da personel alınınca müzik, ortada büyüyen yazı ve konfeti, arkada hafif ortam sesi.
+    /// </summary>
+    public class Juice : MonoBehaviour
+    {
+        [SerializeField] AudioClip coinClip;
+        [SerializeField] AudioClip buyClip;
+        [SerializeField] AudioClip ambientClip;
+        [Range(0f, 1f)] [SerializeField] float sfxVolume = 0.6f;
+        [Range(0f, 1f)] [SerializeField] float ambientVolume = 0.15f;
+
+        [SerializeField] Transform player;
+
+        [Tooltip("Ekranın ortasındaki büyük yazı (\"Market açıldı!\")")]
+        [SerializeField] TMPro.TMP_Text banner;
+
+        [Tooltip("Satın alınca patlayan konfeti")]
+        [SerializeField] ParticleSystem confetti;
+
+        [Tooltip("\"+10\" yazısının malzemesi (dış çizgili)")]
+        [SerializeField] Material floatTextMaterial;
+
+        [SerializeField] Color floatTextColor = new Color(1f, 0.83f, 0.2f);
+
+        AudioSource sfx;
+        int lastCoins;
+        Coroutine bannerRoutine;
+
+        void Awake()
+        {
+            sfx = gameObject.AddComponent<AudioSource>();
+            sfx.playOnAwake = false;
+            AudioSource ambient = gameObject.AddComponent<AudioSource>();
+            ambient.clip = ambientClip;
+            ambient.loop = true;
+            ambient.volume = ambientVolume;
+            ambient.Play();
+            if (banner != null) banner.transform.localScale = Vector3.zero;
+        }
+
+        void OnEnable()
+        {
+            lastCoins = CoinWallet.Coins;
+            CoinWallet.Changed += OnCoinsChanged;
+            PurchasePad.Purchased += OnPurchased;
+        }
+
+        void OnDisable()
+        {
+            CoinWallet.Changed -= OnCoinsChanged;
+            PurchasePad.Purchased -= OnPurchased;
+        }
+
+        void OnCoinsChanged(int coins)
+        {
+            int gained = coins - lastCoins;
+            lastCoins = coins;
+            if (gained <= 0) return; // harcama sessiz
+            sfx.pitch = Random.Range(0.92f, 1.08f); // tekrarlar kulak tırmalamasın
+            sfx.PlayOneShot(coinClip, sfxVolume);
+            if (player != null) StartCoroutine(FloatText("+" + gained, player.position + Vector3.up * 2.6f));
+        }
+
+        void OnPurchased(PurchasePad pad)
+        {
+            sfx.pitch = 1f;
+            sfx.PlayOneShot(buyClip, sfxVolume);
+            if (confetti != null)
+            {
+                confetti.transform.position = pad.transform.position + Vector3.up * 0.5f;
+                confetti.Play();
+            }
+            ShowBanner(pad.DisplayName + " açıldı!");
+        }
+
+        public void ShowBanner(string text)
+        {
+            if (banner == null) return;
+            if (bannerRoutine != null) StopCoroutine(bannerRoutine);
+            bannerRoutine = StartCoroutine(Banner(text));
+        }
+
+        // 0 → 1 OutBack ile büyür, biraz bekler, küçülüp kaybolur (gerçek zamanla: gün sonunda da çalışır)
+        IEnumerator Banner(string text)
+        {
+            banner.text = text;
+            Transform t = banner.transform;
+            yield return Tween(0.35f, e => t.localScale = Vector3.one * OutBack(e));
+            for (float w = 0f; w < 1.3f; w += Time.unscaledDeltaTime) yield return null;
+            yield return Tween(0.2f, e => t.localScale = Vector3.one * (1f - e));
+        }
+
+        // "+10" yükselip solar
+        IEnumerator FloatText(string text, Vector3 position)
+        {
+            var go = new GameObject("ArtiCoin");
+            var tmp = go.AddComponent<TMPro.TextMeshPro>();
+            tmp.text = text;
+            tmp.fontSize = 7f;
+            tmp.fontStyle = TMPro.FontStyles.Bold;
+            tmp.alignment = TMPro.TextAlignmentOptions.Center;
+            if (floatTextMaterial != null) tmp.fontSharedMaterial = floatTextMaterial;
+            Camera cam = Camera.main;
+            yield return Tween(0.6f, e =>
+            {
+                go.transform.position = position + Vector3.up * (0.8f * e);
+                if (cam != null) go.transform.rotation = cam.transform.rotation;
+                Color c = floatTextColor;
+                c.a = 1f - e * e;
+                tmp.color = c;
+            });
+            Destroy(go);
+        }
+
+        static IEnumerator Tween(float duration, System.Action<float> apply)
+        {
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / duration)
+            {
+                apply(t);
+                yield return null;
+            }
+            apply(1f);
+        }
+
+        static float OutBack(float t)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            return 1f + c3 * Mathf.Pow(t - 1f, 3f) + c1 * Mathf.Pow(t - 1f, 2f);
+        }
+    }
+}

@@ -24,6 +24,14 @@ namespace BenzinIstasyonu
         [Tooltip("Benzin dolumunun tamamlanması için gereken süre (saniye)")]
         [SerializeField] private float serveDuration = 2.0f;
 
+        [Header("Personel")]
+        [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
+        [SerializeField] GameObject worker;
+
+        [Header("UI Bildirim Adı")]
+        [Tooltip("Sol bildirim listesinde görünecek isim (Örn: Benzin Pompası 1'de coin oluştu)")]
+        [SerializeField] private string alertLocationName = "Benzin Pompası 1'de coin oluştu";
+
         // Durum Değişkenleri (State Variables)
         private bool isCarInZone = false;           // Araba benzin alanında mı?
         private bool isFueling = false;             // Benzin dolumu devam ediyor mu?
@@ -123,10 +131,11 @@ namespace BenzinIstasyonu
                 }
             }
 
-            // Oyuncu yakındaysa ve dolum henüz başlamadıysa tuş girdisini dinle
-            if (isPlayerNearby && !isFueling)
+            // Pompacı varsa kendisi başlatır; yoksa oyuncu yakındayken tuş girdisini dinle
+            bool hasWorker = worker != null && worker.activeInHierarchy;
+            if ((isPlayerNearby || hasWorker) && !isFueling)
             {
-                if (IsEPressed())
+                if (hasWorker || IsEPressed())
                 {
                     StartFueling();
                 }
@@ -248,16 +257,29 @@ namespace BenzinIstasyonu
         /// </summary>
         private void SpawnCoin()
         {
+            GameObject createdCoin = null;
+
             if (coinPrefab != null && coinDropPoint != null)
             {
-                Instantiate(coinPrefab, coinDropPoint.position, Quaternion.identity).SetActive(true);
+                createdCoin = Instantiate(coinPrefab, coinDropPoint.position, Quaternion.identity);
+                createdCoin.SetActive(true);
+                ApplyDayEvent(createdCoin);
             }
             else if (coinDropPoint != null)
             {
                 // Prefab atanmadıysa sahnede hazır bulunan noktayı kopyalar
-                GameObject newCoin = Instantiate(coinDropPoint.gameObject, coinDropPoint.position, Quaternion.identity);
-                newCoin.SetActive(true);
+                createdCoin = Instantiate(coinDropPoint.gameObject, coinDropPoint.position, Quaternion.identity);
+                createdCoin.SetActive(true);
+                ApplyDayEvent(createdCoin);
             }
+        }
+
+
+        // zam günü ya da VIP araç: coin değeri katlanır
+        private static void ApplyDayEvent(GameObject coin)
+        {
+            CoinPickup pickup = coin.GetComponent<CoinPickup>();
+            if (pickup != null) pickup.Value *= DayEvents.TakeFuelMultiplier();
         }
 
         /// <summary>

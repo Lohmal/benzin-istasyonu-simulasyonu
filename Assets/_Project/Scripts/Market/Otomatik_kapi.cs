@@ -40,7 +40,8 @@ public class OtomatikKapi : MonoBehaviour
     bool GecerliMi(Collider other)
     {
         return other.CompareTag(oyuncuTag)
-            || other.GetComponentInParent<Market.MarketCustomerHareket>() != null;
+            || other.GetComponentInParent<Market.MarketCustomerHareket>() != null
+            || other.GetComponentInParent<BenzinIstasyonu.DepoWorker>() != null; // depo görevlisi koli taşırken
     }
 
     void OnTriggerEnter(Collider other)

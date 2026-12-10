@@ -22,7 +22,7 @@ namespace BenzinIstasyonu
             if (GetComponentInChildren<CarPathFollower>() != null) return;
 
             // Slayt 14 Satır 17-18: Süreyi geri say
-            timer -= Time.deltaTime;
+            timer -= Time.deltaTime * BenzinIstasyonu.DayEvents.SpawnSpeed; // yoğun saatte daha sık
             if (timer > 0f) return;
 
             // Slayt 14 Satır 21-22: Arabayı bu noktanın pozisyonunda ve child'ı olarak üret
