@@ -121,6 +121,7 @@ MonoBehaviour:
   kapiBeklemeSuresi: 1
   parkIndex: 4
   parkSuresi: 8
+  bekleIndex: 0
 --- !u!114 &7627097163746274178
 MonoBehaviour:
   m_ObjectHideFlags: 0
