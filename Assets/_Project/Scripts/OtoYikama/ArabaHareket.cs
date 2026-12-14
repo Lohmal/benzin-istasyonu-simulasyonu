@@ -24,9 +24,12 @@ public class ArabaHareket : MonoBehaviour
     private bool hareketEdiyor = true;
     private bool yikamaBasladi = false;
 
+    private ArabaAnimator anim;
+
     void Start()
     {
         aktifHedef = yikamaHedefi;
+        anim = GetComponent<ArabaAnimator>();
 
         if (spawner == null)
         {
@@ -107,6 +110,8 @@ public class ArabaHareket : MonoBehaviour
             yikamaKontrol.YikamayiBaslat();
         }
 
+        if (anim != null) anim.YikamaBasladi();    // YENİ
+
         float kalanSure = yikamaSuresi;
 
         while (kalanSure > 0f)
@@ -124,6 +129,8 @@ public class ArabaHareket : MonoBehaviour
         {
             yikamaKontrol.YikamayiDurdur();
         }
+
+        if (anim != null) anim.YikamaBitti();      // YENİ
 
         aktifHedef = cikisHedefi;
         hareketEdiyor = true;
