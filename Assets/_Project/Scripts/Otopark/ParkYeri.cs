@@ -26,7 +26,7 @@ public class ParkYeri : MonoBehaviour
     {
         for (Transform t = other.transform; t != null; t = t.parent)
         {
-            if (!t.CompareTag("car") && !t.CompareTag("Player")) continue;
+            if (!t.CompareTag("Car") && !t.CompareTag("Player")) continue;
             if (arabalar.Count == 0 && ses != null && Time.timeSinceLevelLoad > 1f)
                 hoparlor.PlayOneShot(ses);
             arabalar.Add(other);
