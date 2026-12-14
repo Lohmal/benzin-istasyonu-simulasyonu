@@ -85,6 +85,7 @@ namespace BenzinIstasyonu
         {
             // Bu arabanın işlemi zaten bittiyse tekrar durdurma yapma
             if (isFinishedForThisCar) return;
+            if (BaskaPompaninArabasi(other)) return;
 
             // Gelen nesne 'Vehicle' tag'ine veya 'MusteriArabasi' ismine sahipse
             if (other.CompareTag("Vehicle") || other.name.Contains("MusteriArabasi") || (other.transform.parent != null && other.transform.parent.name.Contains("MusteriArabasi")))
@@ -109,10 +110,18 @@ namespace BenzinIstasyonu
         /// </summary>
         private void OnTriggerExit(Collider other)
         {
+            if (BaskaPompaninArabasi(other)) return;
             if (other.CompareTag("Vehicle") || other.name.Contains("MusteriArabasi") || (other.transform.parent != null && other.transform.parent.name.Contains("MusteriArabasi")))
             {
                 ResetFuelArea();
             }
+        }
+
+        // Yönlendirilen araba sadece kendi pompasında durur, yoldaki diğer pompaların içinden geçer
+        private bool BaskaPompaninArabasi(Collider other)
+        {
+            var hedef = other.GetComponentInParent<YakitHedefi>();
+            return hedef != null && hedef.hedef != this;
         }
 
         private void Update()
