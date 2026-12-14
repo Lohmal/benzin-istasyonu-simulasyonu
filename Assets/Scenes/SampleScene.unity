@@ -925,7 +925,7 @@ PrefabInstance:
     - target: {fileID: 8618735729836751075, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
       propertyPath: previous
       value: 
-      objectReference: {fileID: 108032265}
+      objectReference: {fileID: 1215057846}
     - target: {fileID: 8618735729836751075, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
       propertyPath: displayName
       value: Kasiyer
@@ -1122,6 +1122,14 @@ PrefabInstance:
       value: 'Ek Pompa
 
         90'
+      objectReference: {fileID: 0}
+    - target: {fileID: 7517312778266291223, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280688412
+      objectReference: {fileID: 0}
+    - target: {fileID: 7517312778266291223, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8618735729836751075, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
       propertyPath: id
@@ -5146,6 +5154,14 @@ PrefabInstance:
     - target: {fileID: 7517312778266291223, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
       propertyPath: m_text
       value: "Pompac\u0131 2\n120"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7517312778266291223, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280688412
+      objectReference: {fileID: 0}
+    - target: {fileID: 7517312778266291223, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8618735729836751075, guid: 5df29a4a2e4420d47a9c8c6c4c45d4b8, type: 3}
       propertyPath: id
