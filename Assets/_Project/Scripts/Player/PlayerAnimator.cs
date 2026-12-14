@@ -3,27 +3,29 @@ using UnityEngine;
 namespace BenzinIstasyonu
 {
     /// <summary>
-    /// Oyuncunun gövde animasyonunu sürer: hızını Animator'daki MoveSpeed'e yazar,
-    /// zıplayınca Jump tetiğini ateşler. Animator, ayak hizasındaki Visual çocuğunda durur.
+    /// Karakterin gövde animasyonunu sürer: yerdeki hızını Animator'daki MoveSpeed'e yazar,
+    /// zıplayınca Jump tetiğini ateşler. Oyuncu, personel ve müşteriler ortak kullanır;
+    /// hız konum farkından ölçülür, böylece hareket scripti ne olursa olsun çalışır.
     /// </summary>
     public class PlayerAnimator : MonoBehaviour
     {
         [Tooltip("Visual çocuğundaki Animator")]
         [SerializeField] Animator animator;
 
-        CharacterController controller;
+        Vector3 last;
 
-        void Awake()
+        void OnEnable()
         {
-            controller = GetComponent<CharacterController>();
+            last = transform.position;
         }
 
         void Update()
         {
-            // yerdeki hız: zıplama ve düşüş yürüme sayılmaz
-            Vector3 v = controller.velocity;
-            v.y = 0f;
-            animator.SetFloat("MoveSpeed", v.magnitude);
+            if (Time.deltaTime <= 0f) return;
+            Vector3 v = (transform.position - last) / Time.deltaTime;
+            last = transform.position;
+            v.y = 0f; // zıplama ve düşüş yürüme sayılmaz
+            animator.SetFloat("MoveSpeed", v.magnitude, 0.08f, Time.deltaTime);
         }
 
         // PlayerMovement zıpladığı anda çağırır
