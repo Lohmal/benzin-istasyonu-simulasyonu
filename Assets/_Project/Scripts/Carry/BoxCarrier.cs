@@ -59,6 +59,8 @@ public class BoxCarrier : MonoBehaviour
         nearbyBox = null;
         carried.PickUp(carryPoint);
         SetWeight(carried);
+        carried.PlayPickUpSound();
+        
     }
 
     public bool IsCarrying()
