@@ -110,6 +110,18 @@ namespace BenzinIstasyonu
             trigger.enabled = available;
             if (locked != tinted) Tint(locked);
             if (locked && label != null) label.text = displayName + "\n<size=60%>Önce " + previous.displayName + "</size>";
+            if (fill != null)
+            {
+                // sıfır genişlik ışıkta NaN üretir, bloom bunu beyaz patlamaya çevirir: boşken gizle
+                int paid = Paid;
+                if (fill.gameObject.activeSelf != paid > 0) fill.gameObject.SetActive(paid > 0);
+                if (paid > 0)
+                {
+                    Vector3 s = fill.localScale;
+                    s.x = (float)paid / price;
+                    fill.localScale = s;
+                }
+            }
             if (!available) return;
 
             if (playerOn && CoinWallet.Coins > 0)
@@ -126,12 +138,6 @@ namespace BenzinIstasyonu
             else pending = 0f;
 
             if (label != null) label.text = displayName + "\n" + Remaining;
-            if (fill != null)
-            {
-                Vector3 s = fill.localScale;
-                s.x = (float)Paid / price;
-                fill.localScale = s;
-            }
         }
 
         void Tint(bool on)
