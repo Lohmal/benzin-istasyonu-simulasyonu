@@ -7,7 +7,7 @@ namespace BenzinIstasyonu
     /// Benzinliğe gelen müşteri arabalarını üretir ve her birini boş bir pompaya yollar.
     /// Arabalar şeritte doğudan batıya akar; aynı şeritte birbirinin içinden geçmesinler diye:
     /// bir pompaya ancak arkasındaki (doğusundaki) pompalar boşken araba gönderilir,
-    /// dolumu biten araba da önündeki (batısındaki) pompalar boşalana kadar bekler.
+    /// dolumu biten araba önünde (batısında) duran araba varsa dış şeritten yanından geçer.
     /// Satın alınmamış (kapalı) pompalara araba gelmez.
     /// </summary>
     public class YakitMusteriSpawner : MonoBehaviour
@@ -37,26 +37,27 @@ namespace BenzinIstasyonu
             foreach (var kv in dolu) if (kv.Value == null) bitti.Add(kv.Key);
             foreach (var p in bitti) dolu.Remove(p);
 
-            // dolumu biten araba, şeritte önünde (batısında) duran araba varsa onu bekler
+            // dolumu biten araba, şeritte önünde (batısında) duran araba varsa dış şeritten yanından geçer
             foreach (var kv in dolu)
             {
                 var car = kv.Value;
                 if (car == null) continue;
                 var h = car.GetComponent<YakitHedefi>();
                 if (!h.durdu && !car.enabled) h.durdu = true; // pompaya vardı, dolum başladı
-                if (!h.durdu) continue;
+                if (!h.durdu || !car.enabled || h.dolasiyor) continue;
 
-                bool onuDolu = false;
                 foreach (var diger in dolu)
                 {
                     var o = diger.Value;
                     if (o == null || o == car || o.enabled || !AyniSerit(diger.Key, kv.Key)) continue;
                     float ox = o.transform.position.x;
-                    if (ox < car.transform.position.x && ox > seritBatiX + 1f) onuDolu = true;
+                    if (ox < car.transform.position.x && ox > seritBatiX + 1f)
+                    {
+                        h.dolasiyor = true;
+                        car.SetWaypoints(DisSeritRota(kv.Key, car.transform.position.x));
+                        break;
+                    }
                 }
-
-                if (car.enabled && onuDolu) { car.enabled = false; h.bekliyor = true; }
-                else if (h.bekliyor && !onuDolu) { car.enabled = true; h.bekliyor = false; }
             }
 
             timer -= Time.deltaTime * DayEvents.SpawnSpeed; // yoğun saatte daha sık
@@ -100,6 +101,15 @@ namespace BenzinIstasyonu
             return rota.ToArray();
         }
 
+        // pompa adasından uzaktaki dış şerit: güneyde z -13.4, kuzeyde z -2.6
+        Transform[] DisSeritRota(FuelStation p, float x)
+        {
+            float z = p.transform.position.z < -8f ? -13.4f : -2.6f;
+            var rota = new List<Transform> { Nokta(new Vector3(x - 3f, 0f, z)), Nokta(new Vector3(seritBatiX, 0f, z)) };
+            rota.AddRange(cikis);
+            return rota.ToArray();
+        }
+
         // şerit pompa adasının dışında, yakıt alanının ortasından geçer
         static float SeritZ(FuelStation p) => p.transform.position.z + (p.transform.position.z < -8f ? 0.5f : -0.5f);
 
@@ -119,6 +129,6 @@ namespace BenzinIstasyonu
     public class YakitHedefi : MonoBehaviour
     {
         public FuelStation hedef;
-        [HideInInspector] public bool durdu, bekliyor;
+        [HideInInspector] public bool durdu, dolasiyor;
     }
 }
