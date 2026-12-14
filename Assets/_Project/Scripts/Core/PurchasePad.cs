@@ -6,6 +6,7 @@ namespace BenzinIstasyonu
     /// <summary>
     /// Zemindeki satın alma kutucuğu. Oyuncu üstünde durdukça coin yavaş yavaş akar;
     /// fiyat dolunca "unlocks" listesindeki objeler açılır (yeni alan ya da personel).
+    /// Sıradaki kilitli kutucuk soluk görünür ve "Önce X" yazar.
     /// Ödenen kısım ve satın alım kaydedilir: yarım kalan ödeme kaybolmaz.
     /// </summary>
     [DefaultExecutionOrder(-100)] // kilitli objeler kendi Awake'leri çalışmadan kapansın
@@ -44,6 +45,10 @@ namespace BenzinIstasyonu
         Collider trigger;
         bool playerOn;
         float pending; // henüz tam coin'e ulaşmamış akış
+        bool tinted;
+
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly Color LockedColor = new Color(0.42f, 0.47f, 0.44f);
 
         public string DisplayName => displayName;
         public int Remaining => price - Paid;
@@ -95,10 +100,17 @@ namespace BenzinIstasyonu
 
         void Update()
         {
-            bool show = Available;
+            bool available = Available;
+            // sıradaki kilitli kutucuk da soluk görünür, ne zaman açılacağını söyler
+            // aynı yerdeki yükseltme zincirinde (Hız 1 → Hız 2) üst üste binmesin
+            bool locked = !available && !Bought && previous != null && previous.Available
+                          && (previous.transform.position - transform.position).sqrMagnitude > 1f;
+            bool show = available || locked;
             if (visual.activeSelf != show) visual.SetActive(show);
-            trigger.enabled = show;
-            if (!show) return;
+            trigger.enabled = available;
+            if (locked != tinted) Tint(locked);
+            if (locked && label != null) label.text = displayName + "\n<size=60%>Önce " + previous.displayName + "</size>";
+            if (!available) return;
 
             if (playerOn && CoinWallet.Coins > 0)
             {
@@ -120,6 +132,15 @@ namespace BenzinIstasyonu
                 s.x = (float)Paid / price;
                 fill.localScale = s;
             }
+        }
+
+        void Tint(bool on)
+        {
+            tinted = on;
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColor, LockedColor);
+            foreach (Renderer r in visual.GetComponentsInChildren<Renderer>(true))
+                if (r.GetComponent<TMPro.TMP_Text>() == null) r.SetPropertyBlock(on ? block : null);
         }
 
         void Buy()
