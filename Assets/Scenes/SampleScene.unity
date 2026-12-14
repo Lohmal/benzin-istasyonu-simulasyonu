@@ -20028,10 +20028,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7117161701798708989, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
+      propertyPath: kornaSesi
+      value: 
+      objectReference: {fileID: 8300000, guid: 4c33b7ae1308b4d42a69eaaa44dc790c, type: 3}
     - target: {fileID: 7685968847964248117, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
       propertyPath: m_Name
       value: Zone_OtoYikama
       objectReference: {fileID: 0}
+    - target: {fileID: 8560012645966936428, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
+      propertyPath: kornaSesi
+      value: 
+      objectReference: {fileID: 8300000, guid: 4c33b7ae1308b4d42a69eaaa44dc790c, type: 3}
     - target: {fileID: 8678860223391091917, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
       propertyPath: m_fontSize
       value: 25.6
