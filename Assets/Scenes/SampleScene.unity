@@ -20453,9 +20453,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4594012774838154746, guid: 2fafdbfb0b722d741924a07dddb5ee5f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 833634456590862912}
-    - targetCorrespondingSourceObject: {fileID: 3756115965401621786, guid: 2fafdbfb0b722d741924a07dddb5ee5f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
     - targetCorrespondingSourceObject: {fileID: 5667637299463367489, guid: 2fafdbfb0b722d741924a07dddb5ee5f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -22377,9 +22374,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8919610026691317617, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8715974255767393828}
-    - targetCorrespondingSourceObject: {fileID: 1672150852462761518, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
     - targetCorrespondingSourceObject: {fileID: 4692193809426917203, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
