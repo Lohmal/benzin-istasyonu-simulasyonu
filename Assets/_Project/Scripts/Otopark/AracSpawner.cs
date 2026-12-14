@@ -4,6 +4,8 @@ using UnityEngine;
 public class AracSpawner : MonoBehaviour
 {
     public GameObject aracPrefab;
+    [Tooltip("Doluysa her araba bunlardan rastgele seçilir")]
+    public GameObject[] aracPrefablari;
     public Transform[] yol;            // sırayla: kapı önü, kapıdan sonra, park yeri, çıkış
     public Transform dogmaNoktasi;
     public float araliksn = 6f;
@@ -18,7 +20,10 @@ public class AracSpawner : MonoBehaviour
             yield return new WaitForSeconds(araliksn);
             if (aktif >= maxAraba) continue;
 
-            GameObject arac = Instantiate(aracPrefab, dogmaNoktasi.position, dogmaNoktasi.rotation);
+            GameObject prefab = aracPrefablari != null && aracPrefablari.Length > 0
+                ? aracPrefablari[Random.Range(0, aracPrefablari.Length)]
+                : aracPrefab;
+            GameObject arac = Instantiate(prefab, dogmaNoktasi.position, dogmaNoktasi.rotation);
             var oto = arac.GetComponent<OtoAraba>();
             oto.yol = yol;
             aktif++;
