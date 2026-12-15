@@ -1,9 +1,11 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Market
 {
     [RequireComponent(typeof(Rigidbody))]
     [RequireComponent(typeof(Collider))]
+    [RequireComponent(typeof(NavMeshAgent))]
     public class MarketCustomerHareket : MonoBehaviour
     {
         [System.Serializable]
@@ -34,6 +36,10 @@ namespace Market
         [Header("Raf")]
         [Tooltip("Ürünün doğduğu SpawnPad (UrunSpawner script'i olan obje)")]
         [SerializeField] UrunSpawner rafUrunu;
+        [Tooltip("Rafın ön yüzünde müşterinin duracağı nokta")]
+        [SerializeField] Transform rafOnNoktasi;
+        [Tooltip("Rafın arka yüzünde müşterinin duracağı nokta")]
+        [SerializeField] Transform rafArkaNoktasi;
 
         [Header("Görünüm")]
         [Tooltip("Karakterin Visual objesi (gidince gizlenir)")]
@@ -56,6 +62,11 @@ namespace Market
         float baslangicSayaci;
         float uzaktaSayaci;
         Collider body;
+        bool arkaYuzSecildi;
+        bool hazirRafSecildi;
+        NavMeshAgent agent;
+        bool hedefGonderildi;
+        bool yolHatasiBildirildi;
 
         public bool IsWaiting => durum == Durum.Kasada;
         public OdemeAlani Kasa => odemeAlani;
@@ -66,6 +77,10 @@ namespace Market
             rb.isKinematic = true;
             rb.useGravity = false;
             body = GetComponent<Collider>();
+            agent = GetComponent<NavMeshAgent>();
+            agent.speed = walkSpeed;
+            agent.angularSpeed = turnSpeed;
+            agent.updateRotation = false;
             ShowProgress(false);
             ShowHint(false);
         }
@@ -87,13 +102,19 @@ namespace Market
             switch (durum)
             {
                 case Durum.Yuruyor:
-                    if (MoveTo(path[hedefIndex].hedef.position))
+                    if (MoveTo(AktifHedef().position))
                     {
                         if (path[hedefIndex].varincaYanipSondur && odemeAlani != null)
                             odemeAlani.YanipSonmeyiBaslat();
 
                         if (path[hedefIndex].varincaUrunuAl && rafUrunu != null)
-                            rafUrunu.UrunuAl();
+                        {
+                            if (rafUrunu.HazirUrunlerKullaniliyor)
+                            {
+                                if (hazirRafSecildi) rafUrunu.HazirUrunuAl(arkaYuzSecildi);
+                            }
+                            else rafUrunu.UrunuAl();
+                        }
 
                         if (path[hedefIndex].varincaUrunuGeriGetir && rafUrunu != null)
                             rafUrunu.GeriGetir(path[hedefIndex].urunGeriGelmeGecikmesi);
@@ -110,7 +131,7 @@ namespace Market
 
                 case Durum.Bekliyor:
                     transform.rotation = Quaternion.RotateTowards(
-                        transform.rotation, path[hedefIndex].hedef.rotation, turnSpeed * Time.deltaTime);
+                        transform.rotation, AktifHedef().rotation, turnSpeed * Time.deltaTime);
                     bekleSayaci -= Time.deltaTime;
                     if (bekleSayaci <= 0f) SonrakiNokta();
                     break;
@@ -155,6 +176,8 @@ namespace Market
             ShowProgress(false);
             if (odemeAlani != null) odemeAlani.YanipSonmeyiDurdur();
             durum = Durum.Cikiyor;
+            hedefGonderildi = false;
+            yolHatasiBildirildi = false;
         }
 
         public void ShowHint(bool on)
@@ -166,15 +189,48 @@ namespace Market
 
         void GirisiBaslat()
         {
-            transform.position = path[0].hedef.position;
+            if (path == null || path.Length < 2 || path[0] == null || path[0].hedef == null)
+            {
+                Debug.LogError("Market müşterisinin başlangıç ve devam rota noktalarını ayarlayın.", this);
+                enabled = false;
+                return;
+            }
+            if (!NavMesh.SamplePosition(path[0].hedef.position, out NavMeshHit baslangic, 0.5f, agent.areaMask) ||
+                !agent.Warp(baslangic.position))
+            {
+                Debug.LogError("Market müşterisinin başlangıç noktası NavMesh üzerinde değil. NavMesh ve Path[0] konumunu kontrol edin.", this);
+                enabled = false;
+                return;
+            }
+            agent.isStopped = true;
+            agent.ResetPath();
+            hedefGonderildi = false;
+            yolHatasiBildirildi = false;
+            hazirRafSecildi = false;
+            if (rafUrunu != null && rafUrunu.HazirUrunlerKullaniliyor)
+            {
+                bool onUygun = rafOnNoktasi != null && rafUrunu.YuzdeUrunVarMi(false);
+                bool arkaUygun = rafArkaNoktasi != null && rafUrunu.YuzdeUrunVarMi(true);
+                hazirRafSecildi = onUygun || arkaUygun;
+                arkaYuzSecildi = arkaUygun && (!onUygun || Random.value < 0.5f);
+            }
             transform.rotation = path[0].hedef.rotation;
             SetVisible(true);
             hedefIndex = 0;
             SonrakiNokta();
         }
 
+        Transform AktifHedef()
+        {
+            if (hazirRafSecildi && path[hedefIndex].varincaUrunuAl)
+                return arkaYuzSecildi ? rafArkaNoktasi : rafOnNoktasi;
+            return path[hedefIndex].hedef;
+        }
+
         void SonrakiNokta()
         {
+            hedefGonderildi = false;
+            yolHatasiBildirildi = false;
             hedefIndex++;
             if (hedefIndex >= path.Length)
             {
@@ -187,6 +243,11 @@ namespace Market
 
         void Uzaklas()
         {
+            if (agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+            }
             SetVisible(false);
             uzaktaSayaci = tekrarGelmeSuresi;
             durum = Durum.Uzakta;
@@ -211,9 +272,44 @@ namespace Market
 
         bool MoveTo(Vector3 target)
         {
-            TurnTowards(target);
-            transform.position = Vector3.MoveTowards(transform.position, target, walkSpeed * Time.deltaTime);
-            return (transform.position - target).sqrMagnitude < 0.0004f;
+            if (!agent.isOnNavMesh)
+            {
+                YolHatasi("Müşteri NavMesh üzerinde değil.");
+                return false;
+            }
+
+            if (!hedefGonderildi)
+            {
+                agent.isStopped = false;
+                if (!agent.SetDestination(target))
+                {
+                    YolHatasi("Rota hedefine yol isteği gönderilemedi. Hedefi ve NavMesh'i kontrol edin.");
+                    return false;
+                }
+                hedefGonderildi = true;
+            }
+
+            if (agent.pathPending) return false;
+            if (agent.pathStatus != NavMeshPathStatus.PathComplete)
+            {
+                YolHatasi("Rota hedefine tam bir yol bulunamadı. Hedefi, engelleri ve NavMesh bağlantılarını kontrol edin.");
+                return false;
+            }
+
+            if (agent.velocity.sqrMagnitude > 0.001f)
+                TurnTowards(transform.position + agent.velocity);
+
+            if (agent.remainingDistance > agent.stoppingDistance + 0.02f) return false;
+            agent.isStopped = true;
+            agent.ResetPath();
+            return true;
+        }
+
+        void YolHatasi(string mesaj)
+        {
+            if (yolHatasiBildirildi) return;
+            Debug.LogWarning(mesaj, this);
+            yolHatasiBildirildi = true;
         }
 
         void TurnTowards(Vector3 point)

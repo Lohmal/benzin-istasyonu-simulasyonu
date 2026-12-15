@@ -577,6 +577,7 @@ Transform:
   - {fileID: 7049937562454841804}
   - {fileID: 1756678655020213472}
   - {fileID: 2025576402503154906}
+  - {fileID: 6632465097503730092}
   - {fileID: 5351769079228903770}
   m_Father: {fileID: 4704457693485616520}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -819,6 +820,7 @@ Transform:
   - {fileID: 4526015551987301358}
   - {fileID: 4704457693485616520}
   - {fileID: 3429130942731733373}
+  - {fileID: 7716693090863690757}
   m_Father: {fileID: 7656703759356318876}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1199801069686011303
@@ -1394,7 +1396,7 @@ Transform:
   m_GameObject: {fileID: 1712116393251961306}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.31, y: 0, z: 14.54}
+  m_LocalPosition: {x: -6.172, y: 0, z: 7.83}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3955,6 +3957,63 @@ Transform:
   - {fileID: 7044863093979488938}
   m_Father: {fileID: 1226931612643436219}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4292237366447334415
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7716693090863690757}
+  - component: {fileID: 3671947870773853707}
+  m_Layer: 0
+  m_Name: UrunSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7716693090863690757
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4292237366447334415}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.78458023, y: 0, z: -3.75389}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1226931612643436219}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3671947870773853707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4292237366447334415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00519bc8c771c034e8545fb356bcc4c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrunSpawner
+  urunPrefab: {fileID: 0}
+  onYuzUrunleri:
+  - {fileID: 7783240414824385176}
+  - {fileID: 4941783751439984927}
+  - {fileID: 1715156997720057643}
+  - {fileID: 2483378896204436018}
+  - {fileID: 8669353729267611418}
+  arkaYuzUrunleri:
+  - {fileID: 7172551847124725025}
+  - {fileID: 2761395357882846747}
+  - {fileID: 9220865766432812247}
+  - {fileID: 6270051533273710622}
+  - {fileID: 3473098981348057567}
 --- !u!1 &4512708586429667009
 GameObject:
   m_ObjectHideFlags: 0
@@ -4695,6 +4754,7 @@ GameObject:
   - component: {fileID: 4263826328126591285}
   - component: {fileID: 4594373751508702946}
   - component: {fileID: 1928558861049977924}
+  - component: {fileID: 924267335084289961}
   m_Layer: 0
   m_Name: "Kapi_Sa\u011F"
   m_TagString: Untagged
@@ -4795,6 +4855,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &924267335084289961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6153010623753322628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &6438817928254713860
 GameObject:
   m_ObjectHideFlags: 0
@@ -6367,6 +6447,37 @@ Transform:
   - {fileID: 3180420797283973029}
   m_Father: {fileID: 5065054919902860275}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7774593261673889122
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6632465097503730092}
+  m_Layer: 0
+  m_Name: MarketRafArka
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6632465097503730092
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7774593261673889122}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -6.133, y: 0, z: 9.661}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2101415421033424945}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &7810940394272334693
 GameObject:
   m_ObjectHideFlags: 0
@@ -6581,6 +6692,7 @@ GameObject:
   - component: {fileID: 48759335491662868}
   - component: {fileID: 2677486110657130252}
   - component: {fileID: 7877959227753541063}
+  - component: {fileID: 3438627974967017682}
   m_Layer: 0
   m_Name: Kapi_Sol
   m_TagString: Untagged
@@ -6681,6 +6793,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &3438627974967017682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8556519270680998568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &8573083033476776028
 GameObject:
   m_ObjectHideFlags: 0
@@ -7362,9 +7494,59 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+--- !u!1 &1715156997720057643 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4182060452803947860, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2483378896204436018 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1131076486762076237, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2761395357882846747 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 835045624418305124, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3473098981348057567 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2158969146274098080, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &4941783751439984927 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7588672862749664096, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6270051533273710622 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8847160142649346657, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7172551847124725025 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5642687109111703390, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7783240414824385176 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4739827552152305895, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8669353729267611418 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6164131189323185509, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8787236288278742081 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6068133447198658110, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
+  m_PrefabInstance: {fileID: 3298006983423527551}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &9220865766432812247 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5923297217841342120, guid: 8dc8be9a41e00f8428fa8734ce1ed9a5, type: 3}
   m_PrefabInstance: {fileID: 3298006983423527551}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4637349349645962160
@@ -7509,6 +7691,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 438062952993968535, guid: bca5b0451dfa7514da5264a1d2ff1ace, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7451558520225562262}
+    - targetCorrespondingSourceObject: {fileID: 438062952993968535, guid: bca5b0451dfa7514da5264a1d2ff1ace, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2105808117817525081}
   m_SourcePrefab: {fileID: 100100000, guid: bca5b0451dfa7514da5264a1d2ff1ace, type: 3}
 --- !u!4 &4322136982597012333 stripped
 Transform:
@@ -7614,7 +7799,9 @@ MonoBehaviour:
     urunGeriGelmeGecikmesi: 2
   faceTarget: {fileID: 1048071547140516069}
   odemeAlani: {fileID: 8086497550935952034}
-  rafUrunu: {fileID: 0}
+  rafUrunu: {fileID: 3671947870773853707}
+  rafOnNoktasi: {fileID: 2025576402503154906}
+  rafArkaNoktasi: {fileID: 6632465097503730092}
   visual: {fileID: 7429042318589207664}
   progressBar: {fileID: 5109590570265596089}
   hint: {fileID: 7395374513877568609}
@@ -7623,3 +7810,25 @@ MonoBehaviour:
   baslangicBekleme: 1
   tekrarGel: 1
   tekrarGelmeSuresi: 5
+--- !u!195 &2105808117817525081
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8371655634825511120}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4

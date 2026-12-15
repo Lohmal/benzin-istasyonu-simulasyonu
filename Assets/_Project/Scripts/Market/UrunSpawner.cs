@@ -1,14 +1,24 @@
 using UnityEngine;
+using System.Collections;
 
 public class UrunSpawner : MonoBehaviour
 {
     [SerializeField] private GameObject urunPrefab;
+    [Header("Hazır raf ürünleri")]
+    [SerializeField] private GameObject[] onYuzUrunleri;
+    [SerializeField] private GameObject[] arkaYuzUrunleri;
+
+    private GameObject alinanHazirUrun;
+    public bool HazirUrunlerKullaniliyor =>
+        (onYuzUrunleri != null && onYuzUrunleri.Length > 0) ||
+        (arkaYuzUrunleri != null && arkaYuzUrunleri.Length > 0);
 
     private float timer;           // doğmasına kalan süre
     private bool dogabilir = true; // false iken yeni ürün üretilmez
 
     void Update()
     {
+        if (HazirUrunlerKullaniliyor) return;
         // Pad'de ürün duruyorsa bir şey yapma
         if (GetComponentInChildren<Urun>() != null) return;
 
@@ -29,10 +39,55 @@ public class UrunSpawner : MonoBehaviour
         dogabilir = false;
     }
 
+    public bool YuzdeUrunVarMi(bool arkaYuz)
+    {
+        GameObject[] urunler = arkaYuz ? arkaYuzUrunleri : onYuzUrunleri;
+        if (urunler == null) return false;
+        foreach (GameObject urun in urunler)
+            if (urun != null && urun.activeInHierarchy) return true;
+        return false;
+    }
+
+    public void HazirUrunuAl(bool arkaYuz)
+    {
+        GameObject[] urunler = arkaYuz ? arkaYuzUrunleri : onYuzUrunleri;
+        if (urunler == null) return;
+
+        int sayi = 0;
+        foreach (GameObject urun in urunler)
+            if (urun != null && urun.activeInHierarchy) sayi++;
+        if (sayi == 0) return;
+
+        int secim = Random.Range(0, sayi);
+        foreach (GameObject urun in urunler)
+        {
+            if (urun == null || !urun.activeInHierarchy) continue;
+            if (secim-- != 0) continue;
+            alinanHazirUrun = urun;
+            urun.SetActive(false);
+            return;
+        }
+    }
+
     // Müşteri kasaya vardı: verilen saniye sonra yeni ürün doğsun
     public void GeriGetir(float saniye)
     {
+        if (HazirUrunlerKullaniliyor)
+        {
+            if (alinanHazirUrun != null)
+            {
+                StartCoroutine(HazirUrunuGeriGetir(alinanHazirUrun, saniye));
+                alinanHazirUrun = null;
+            }
+            return;
+        }
         timer = saniye;
         dogabilir = true;
+    }
+
+    private IEnumerator HazirUrunuGeriGetir(GameObject urun, float saniye)
+    {
+        if (saniye > 0f) yield return new WaitForSeconds(saniye);
+        if (urun != null) urun.SetActive(true);
     }
 }
