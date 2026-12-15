@@ -14,7 +14,7 @@ namespace BenzinIstasyonu
         void Start()
         {
             if (indicatorPrefab == null) return;
-            foreach (var station in FindObjectsByType<FuelStation>(FindObjectsSortMode.None))
+            foreach (var station in FindObjectsByType<FuelStation>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var indicator = Instantiate(indicatorPrefab, transform);
                 indicator.name = indicatorPrefab.name + "_" + station.name;

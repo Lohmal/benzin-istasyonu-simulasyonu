@@ -12,6 +12,11 @@ public class OtoAraba : MonoBehaviour
     public float kapiBeklemeSuresi = 1.5f;
     public int parkIndex = 2;          // park yerindeki nokta
     public float parkSuresi = 10f;
+    [Tooltip("Park yeri doluyken bu noktada bekler")]
+    public int bekleIndex = 0;
+
+    // tek park yeri var: aynı anda tek araba girsin
+    static OtoAraba parktaki;
 
     void Awake()
     {
@@ -43,8 +48,17 @@ public class OtoAraba : MonoBehaviour
                 yield return null;
             }
 
+            if (i == bekleIndex)
+            {
+                while (parktaki != null && parktaki != this) yield return null;
+                parktaki = this;
+            }
             if (i == kapiOnuIndex) yield return new WaitForSeconds(kapiBeklemeSuresi);
-            if (i == parkIndex) yield return new WaitForSeconds(parkSuresi);
+            if (i == parkIndex)
+            {
+                yield return new WaitForSeconds(parkSuresi);
+                parktaki = null; // çıkış şeridi ayrı, sıradaki araba girebilir
+            }
         }
 
         Destroy(gameObject);

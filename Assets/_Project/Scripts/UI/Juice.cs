@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio; // AudioMixerGroup kullanabilmek için gerekli
 
 namespace BenzinIstasyonu
 {
@@ -12,8 +13,13 @@ namespace BenzinIstasyonu
         [SerializeField] AudioClip coinClip;
         [SerializeField] AudioClip buyClip;
         [SerializeField] AudioClip ambientClip;
-        [Range(0f, 1f)] [SerializeField] float sfxVolume = 0.6f;
-        [Range(0f, 1f)] [SerializeField] float ambientVolume = 0.15f;
+        [Range(0f, 1f)][SerializeField] float sfxVolume = 0.6f;
+        [Range(0f, 1f)][SerializeField] float ambientVolume = 0.15f;
+
+        // AudioMixer üzerinden ses seviyelerini kontrol etmek için hedef gruplar
+        [Header("Audio Mixer")]
+        [SerializeField] AudioMixerGroup musicGroup; // Ortam/müzik sesi için Music grubu
+        [SerializeField] AudioMixerGroup sfxGroup;   // Coin ve satın alma efektleri için SFX grubu
 
         [SerializeField] Transform player;
 
@@ -34,13 +40,19 @@ namespace BenzinIstasyonu
 
         void Awake()
         {
+            // Efekt sesleri (coin, satın alma) için AudioSource oluştur ve SFX mixer grubuna bağla
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
+            if (sfxGroup != null) sfx.outputAudioMixerGroup = sfxGroup;
+
+            // Arka plan ambiyans sesi için AudioSource oluştur ve Music mixer grubuna bağla
             AudioSource ambient = gameObject.AddComponent<AudioSource>();
             ambient.clip = ambientClip;
             ambient.loop = true;
             ambient.volume = ambientVolume;
+            if (musicGroup != null) ambient.outputAudioMixerGroup = musicGroup;
             ambient.Play();
+
             if (banner != null) banner.transform.localScale = Vector3.zero;
         }
 

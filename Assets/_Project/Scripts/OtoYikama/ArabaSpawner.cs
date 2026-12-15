@@ -22,6 +22,9 @@ public class ArabaSpawner : MonoBehaviour
     [Header("Odul")]
     public OtoYikamaCoin yikamaCoin;
 
+    [Header("Animasyon")]
+    public RuntimeAnimatorController arabaAnimController;
+
     private bool yeniArabaBekleniyor = false;
 
     public void YeniArabaIste()
@@ -97,6 +100,24 @@ public class ArabaSpawner : MonoBehaviour
         hareket.yikamaSuresi = yikamaSuresi;
         hareket.spawner = this;
         hareket.onGuvenlik = guvenlik;
+
+        // Kasaya (Body) Animator ekle
+        Transform body = yeniAraba.transform.Find("Body");
+
+        if (body != null && arabaAnimController != null)
+        {
+            Animator bodyAnimator = body.GetComponent<Animator>();
+
+            if (bodyAnimator == null)
+                bodyAnimator = body.gameObject.AddComponent<Animator>();
+
+            bodyAnimator.runtimeAnimatorController = arabaAnimController;
+            bodyAnimator.applyRootMotion = false;
+        }
+
+        // Animasyonu süren script
+        if (yeniAraba.GetComponent<ArabaAnimator>() == null)
+            yeniAraba.AddComponent<ArabaAnimator>();
 
         yeniArabaBekleniyor = false;
     }
