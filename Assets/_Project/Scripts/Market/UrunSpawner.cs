@@ -9,6 +9,7 @@ public class UrunSpawner : MonoBehaviour
     [SerializeField] private GameObject[] arkaYuzUrunleri;
 
     private GameObject alinanHazirUrun;
+    private GameObject kasaIcinSecilenUrun;
     public bool HazirUrunlerKullaniliyor =>
         (onYuzUrunleri != null && onYuzUrunleri.Length > 0) ||
         (arkaYuzUrunleri != null && arkaYuzUrunleri.Length > 0);
@@ -64,9 +65,31 @@ public class UrunSpawner : MonoBehaviour
             if (urun == null || !urun.activeInHierarchy) continue;
             if (secim-- != 0) continue;
             alinanHazirUrun = urun;
+            kasaIcinSecilenUrun = urun;
             urun.SetActive(false);
             return;
         }
+    }
+
+    public GameObject KasadaUrunGoster(Transform nokta)
+    {
+        if (nokta == null || kasaIcinSecilenUrun == null) return null;
+
+        GameObject kaynak = kasaIcinSecilenUrun;
+        kasaIcinSecilenUrun = null;
+        GameObject gorsel = Instantiate(kaynak, nokta.position, nokta.rotation);
+        gorsel.transform.localScale = kaynak.transform.lossyScale;
+        foreach (MonoBehaviour bilesen in gorsel.GetComponentsInChildren<MonoBehaviour>(true))
+            bilesen.enabled = false;
+        foreach (Collider carpisma in gorsel.GetComponentsInChildren<Collider>(true))
+            carpisma.enabled = false;
+        foreach (Rigidbody govde in gorsel.GetComponentsInChildren<Rigidbody>(true))
+        {
+            govde.isKinematic = true;
+            govde.useGravity = false;
+        }
+        gorsel.SetActive(true);
+        return gorsel;
     }
 
     // Müşteri kasaya vardı: verilen saniye sonra yeni ürün doğsun

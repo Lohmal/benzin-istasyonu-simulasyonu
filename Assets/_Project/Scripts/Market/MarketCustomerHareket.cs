@@ -32,6 +32,10 @@ namespace Market
         [Header("Kasa")]
         [SerializeField] Transform faceTarget;
         [SerializeField] OdemeAlani odemeAlani;
+        [Tooltip("Ürünün kasa üzerinde görüneceği nokta")]
+        [SerializeField] Transform kasaUrunNoktasi;
+        [Tooltip("Ürün kasaya konduğunda çalınacak ses")]
+        [SerializeField] AudioSource kasaUrunSesi;
 
         [Header("Raf")]
         [Tooltip("Ürünün doğduğu SpawnPad (UrunSpawner script'i olan obje)")]
@@ -67,6 +71,7 @@ namespace Market
         NavMeshAgent agent;
         bool hedefGonderildi;
         bool yolHatasiBildirildi;
+        GameObject kasadakiUrun;
 
         public bool IsWaiting => durum == Durum.Kasada;
         public OdemeAlani Kasa => odemeAlani;
@@ -104,6 +109,13 @@ namespace Market
                 case Durum.Yuruyor:
                     if (MoveTo(AktifHedef().position))
                     {
+                        if (hedefIndex == path.Length - 1 && rafUrunu != null && kasadakiUrun == null)
+                        {
+                            kasadakiUrun = rafUrunu.KasadaUrunGoster(kasaUrunNoktasi);
+                            if (kasadakiUrun != null && kasaUrunSesi != null)
+                                kasaUrunSesi.Play();
+                        }
+
                         if (path[hedefIndex].varincaYanipSondur && odemeAlani != null)
                             odemeAlani.YanipSonmeyiBaslat();
 
@@ -173,6 +185,12 @@ namespace Market
 
         public void FinishService()
         {
+            if (kasaUrunSesi != null) kasaUrunSesi.Stop();
+            if (kasadakiUrun != null)
+            {
+                Destroy(kasadakiUrun);
+                kasadakiUrun = null;
+            }
             ShowProgress(false);
             if (odemeAlani != null) odemeAlani.YanipSonmeyiDurdur();
             durum = Durum.Cikiyor;
