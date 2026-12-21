@@ -37,6 +37,12 @@ namespace BenzinIstasyonu
         // Arabanın o anki aktif hızı
         float currentActiveSpeed;
 
+        /// <summary>Düz yoldaki hız (metre/saniye).</summary>
+        public float Speed => speed;
+
+        /// <summary>Araba bundan hızlı gidemez. CarHorn, oyuncu öne çıkınca fren için düşürür.</summary>
+        public float SpeedLimit { get; set; } = float.PositiveInfinity;
+
         // Spawner'dan yolu alma fonksiyonu
         public void SetWaypoints(Transform[] points)
         {
@@ -86,7 +92,7 @@ namespace BenzinIstasyonu
             }
 
             // Aktif hızla (normal hız veya tümsek hızı) dümdüz ilerle
-            transform.position = Vector3.MoveTowards(transform.position, target, currentActiveSpeed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, target, Mathf.Min(currentActiveSpeed, SpeedLimit) * Time.deltaTime);
 
             // Hedef noktaya ulaştı mı?
             if ((transform.position - target).sqrMagnitude < 0.0025f)
