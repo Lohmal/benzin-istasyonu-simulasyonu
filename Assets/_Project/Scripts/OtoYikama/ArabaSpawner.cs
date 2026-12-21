@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class ArabaSpawner : MonoBehaviour
 {
@@ -18,6 +19,10 @@ public class ArabaSpawner : MonoBehaviour
     public float yeniArabaBeklemeSuresi = 3f;
     public float arabaHizi = 2f;
     public float yikamaSuresi = 8f;
+
+    [Header("Korna")]
+    public AudioClip kornaSesi;
+    public AudioMixerGroup sesCikisi;
 
     [Header("Odul")]
     public OtoYikamaCoin yikamaCoin;
@@ -68,6 +73,8 @@ public class ArabaSpawner : MonoBehaviour
 
         // Player algilama scripti
         ArabaOnGuvenlik guvenlik = guvenlikKupu.AddComponent<ArabaOnGuvenlik>();
+        guvenlik.kornaSesi = kornaSesi;
+        guvenlik.sesCikisi = sesCikisi;
 
         // Trigger'ın arabayı tanıması için
         yeniAraba.tag = "Car";

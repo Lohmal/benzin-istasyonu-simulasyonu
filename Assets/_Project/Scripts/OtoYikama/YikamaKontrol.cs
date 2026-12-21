@@ -14,8 +14,13 @@ public class YikamaKontrol : MonoBehaviour
     [Header("Karakter")]
     public GameObject player;
 
+    [Header("Kutlama")]
+    public AudioClip bitisSesi;          // deliver.wav
+    public ParticleSystem kopukPrefab;   // Kopuk prefab'ı
+
     private bool yikamaAktif = false;
     private bool playerIceride = false;
+    private AudioSource hoparlor;         // bu objedeki Audio Source
 
     public bool PlayerIceride
     {
@@ -24,6 +29,7 @@ public class YikamaKontrol : MonoBehaviour
 
     private void Start()
     {
+        hoparlor = GetComponent<AudioSource>();
         yikamaAlani.material = bosMaterial;
         sagFirca.Durdur();
         solFirca.Durdur();
@@ -34,7 +40,6 @@ public class YikamaKontrol : MonoBehaviour
         yikamaAktif = true;
         yikamaAlani.material = doluMaterial;
 
-        // Player içeride değilse fırçaları çalıştır
         if (!playerIceride)
         {
             sagFirca.Baslat();
@@ -45,11 +50,18 @@ public class YikamaKontrol : MonoBehaviour
     public void YikamayiDurdur()
     {
         yikamaAktif = false;
-
         sagFirca.Durdur();
         solFirca.Durdur();
-
         yikamaAlani.material = bosMaterial;
+
+        // Büyük an, büyük cevap: çan + köpük
+        if (hoparlor != null && bitisSesi != null)
+            hoparlor.PlayOneShot(bitisSesi);
+
+        if (kopukPrefab != null)
+            Instantiate(kopukPrefab,
+                        yikamaAlani.transform.position + Vector3.up * 1.5f,
+                        Quaternion.identity);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -57,9 +69,7 @@ public class YikamaKontrol : MonoBehaviour
         if (player != null && other.transform.root.gameObject == player)
         {
             playerIceride = true;
-
-            // Karakter alana girince güvenlik için fırçaları durdur
-            sagFirca.Durdur();
+            sagFirca.Durdur();   // fırça sesi de burada susuyor
             solFirca.Durdur();
         }
     }
@@ -69,8 +79,6 @@ public class YikamaKontrol : MonoBehaviour
         if (player != null && other.transform.root.gameObject == player)
         {
             playerIceride = false;
-
-            // Yıkama hâlâ devam ediyorsa fırçaları tekrar çalıştır
             if (yikamaAktif)
             {
                 sagFirca.Baslat();
