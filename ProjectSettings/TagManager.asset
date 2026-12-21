@@ -10,6 +10,7 @@ TagManager:
   - Vehicle
   - SafeExit
   - StationZone
+  - Thief
   layers:
   - Default
   - TransparentFX
