@@ -8,6 +8,7 @@ TagManager:
   - SpeedBump
   - Car
   - Vehicle
+  - Thief
   layers:
   - Default
   - TransparentFX
