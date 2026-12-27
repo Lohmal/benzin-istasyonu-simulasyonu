@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,16 +8,21 @@ namespace BenzinIstasyonu
     /// <summary>
     /// Açılıştaki ana menü (kendi kamerasıyla, karakter ve istasyon görünür) ve Esc ile gelen
     /// duraklatma penceresi. Ana menüdeyken oyun içi göstergeler gizlenir.
+    /// İpuçları ilk oyunda kendiliğinden, bitiş ekranı ağaçtaki son şey alınınca açılır.
     /// </summary>
     [DefaultExecutionOrder(100)] // ayarlar ve ağaç kendi pencerelerini kapattıktan sonra açılsın
     public class OyunMenusu : MonoBehaviour
     {
-        const string Pencere = "menu";
+        const string Pencere = "menu", IpucuPenceresi = "ipucu", BitisPenceresi = "bitis";
+        const string IpucuGoruldu = "bi_ipucu";
 
         [SerializeField] GameObject anaMenu;
         [SerializeField] GameObject anaDugmeler;
         [SerializeField] GameObject kiyafetler;
         [SerializeField] GameObject duraklatma;
+        [SerializeField] GameObject ipuclari;
+        [SerializeField] GameObject bitis;
+        [SerializeField] TMPro.TMP_Text bitisYazisi;
         [SerializeField] CanvasGroup oyunGostergeleri;
         [SerializeField] TMPro.TMP_Text yeniOyunYazisi;
         [SerializeField] TMPro.TMP_Text gunYazisi;
@@ -45,8 +51,26 @@ namespace BenzinIstasyonu
         {
             duraklatma.SetActive(false);
             kiyafetler.SetActive(false);
+            ipuclari.SetActive(false);
+            bitis.SetActive(false);
             oyuncuYonu = oyuncu.rotation;
             AnaMenu(!oyunBasladi);
+        }
+
+        void OnEnable() => PurchasePad.Purchased += SatinAlindi;
+        void OnDisable() => PurchasePad.Purchased -= SatinAlindi;
+
+        void SatinAlindi(PurchasePad pad)
+        {
+            if (PurchasePad.Next == null) StartCoroutine(BitisiGoster());
+        }
+
+        IEnumerator BitisiGoster()
+        {
+            yield return new WaitForSecondsRealtime(2f); // önce "açıldı!" yazısı görünsün
+            if (agac.Acik) agac.Degistir();
+            bitisYazisi.text = PlayerPrefs.GetInt(DayTimer.DayKey, 1) + ". gün   ·   " + CoinWallet.Coins + " coin   ·   " + Memnuniyet.Yildiz.ToString("0.0") + " yıldız";
+            Bitis(true);
         }
 
         void AnaMenu(bool ac)
@@ -67,6 +91,7 @@ namespace BenzinIstasyonu
             if (!ac)
             {
                 oyuncu.rotation = oyuncuYonu;
+                if (!PlayerPrefs.HasKey(IpucuGoruldu)) Ipuclari(true);
                 return;
             }
             menuKamerasi.transform.SetPositionAndRotation(anaDurus.position, anaDurus.rotation);
@@ -89,6 +114,8 @@ namespace BenzinIstasyonu
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             // en üstteki pencereyi kapat; hiçbiri açık değilse duraklat
             if (ayarlar.Acik) ayarlar.ToggleSettings();
+            else if (ipuclari.activeSelf) Ipuclari(false);
+            else if (bitis.activeSelf) Bitis(false);
             else if (kiyafetler.activeSelf) Kiyafetler(false);
             else if (anaMenu.activeSelf) return;
             else if (agac.Acik) agac.Degistir();
@@ -111,6 +138,19 @@ namespace BenzinIstasyonu
         }
 
         public void Devam() => Duraklat(false);
+
+        public void Ipuclari(bool ac)
+        {
+            ipuclari.SetActive(ac);
+            Duraklatma.Ayarla(IpucuPenceresi, ac);
+            PlayerPrefs.SetInt(IpucuGoruldu, 1);
+        }
+
+        public void Bitis(bool ac)
+        {
+            bitis.SetActive(ac);
+            Duraklatma.Ayarla(BitisPenceresi, ac);
+        }
 
         public void Kiyafetler(bool ac)
         {
@@ -150,11 +190,13 @@ namespace BenzinIstasyonu
 #endif
         }
 
-        // ses ayarı kayıt değil, kalsın
+        // ses ve grafik ayarı kayıt değil, kalsın
         static void KaydiSil()
         {
             float muzik = PlayerPrefs.GetFloat("music", 0.8f), efekt = PlayerPrefs.GetFloat("sfx", 0.8f), ortam = PlayerPrefs.GetFloat("ambient", 0.8f);
+            int grafik = PlayerPrefs.GetInt("grafik", 1);
             PlayerPrefs.DeleteAll();
+            PlayerPrefs.SetInt("grafik", grafik);
             PlayerPrefs.SetFloat("music", muzik);
             PlayerPrefs.SetFloat("sfx", efekt);
             PlayerPrefs.SetFloat("ambient", ortam);

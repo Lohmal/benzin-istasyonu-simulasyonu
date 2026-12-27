@@ -10,7 +10,7 @@ namespace BenzinIstasyonu
         void LateUpdate()
         {
             PurchasePad next = PurchasePad.Next;
-            string text = next == null ? ""
+            string text = next == null ? "Her şey alındı!"
                 : CoinWallet.Coins >= next.Remaining ? next.DisplayName + " alınabilir!  [Tab]"
                 : "Sıradaki: " + next.DisplayName + "  ·  " + next.Remaining;
             if (label.text != text) label.text = text;
