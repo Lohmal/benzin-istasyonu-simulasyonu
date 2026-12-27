@@ -1,5 +1,4 @@
 using UnityEngine;
-using TMPro;
 
 public class ThiefSpawner : MonoBehaviour
 {
@@ -11,10 +10,11 @@ public class ThiefSpawner : MonoBehaviour
         public float speed;
     }
 
-    [SerializeField] private Guard thiefPrefab;
+    [SerializeField] private Thief thiefPrefab;
     [SerializeField] private Transform[] gates;
     [SerializeField] private Transform[] patrolPoints;
     [SerializeField] private Wave[] waves;
+    [SerializeField] private float repeatEvery = 45f;   // dalgalar bitince sonuncusu bu arayla tekrarlar
     [SerializeField] private AudioClip warnSound;
     private float clock;
     private int next;
@@ -22,16 +22,17 @@ public class ThiefSpawner : MonoBehaviour
     void Update()
     {
         clock += Time.deltaTime;
-        if (next >= waves.Length || clock < waves[next].startTime) return;
+        if (clock < waves[next].startTime) return;
 
         for (int i = 0; i < waves[next].count; i++)
         {
             Transform gate = gates[i % gates.Length];
-            Guard thief = Instantiate(thiefPrefab, gate.position, gate.rotation);
+            Thief thief = Instantiate(thiefPrefab, gate.position, gate.rotation);
             thief.Setup(patrolPoints, waves[next].speed);
         }
 
-        next++;
+        if (next < waves.Length - 1) next++;
+        else clock = waves[next].startTime - repeatEvery;
         GetComponent<AudioSource>().PlayOneShot(warnSound);
     }
 }

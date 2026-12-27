@@ -5057,7 +5057,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1b03e98bf5e66549b84826ba287d278, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThiefSpawner
-  thiefPrefab: {fileID: 1909258393186583161, guid: 1f146f9ee92306b4d8d3b5fa10b19f72, type: 3}
+  thiefPrefab: {fileID: 7002171295735467741, guid: 1f146f9ee92306b4d8d3b5fa10b19f72, type: 3}
   gates:
   - {fileID: 873093630}
   - {fileID: 494960243}
@@ -5077,6 +5077,7 @@ MonoBehaviour:
   - startTime: 60
     count: 1
     speed: 4.2
+  repeatEvery: 45
   warnSound: {fileID: 8300000, guid: e161316887c8b0046be4be78d651183d, type: 3}
 --- !u!82 &213622748
 AudioSource:
@@ -35969,9 +35970,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1443650607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 66, y: -55}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 68, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1201762602
@@ -36624,9 +36625,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1443650607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 203, y: -55}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 170, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1214103885
