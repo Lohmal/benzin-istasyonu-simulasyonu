@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -18,13 +19,9 @@ namespace Market
             public bool varincaYanipSondur = false;
             [Tooltip("Bu noktaya VARINCA raftaki ürün alınsın (silinsin)")]
             public bool varincaUrunuAl = false;
-            [Tooltip("Bu noktaya VARINCA ürün geri gelsin (gecikmeyle)")]
-            public bool varincaUrunuGeriGetir = false;
-            [Tooltip("Ürün kaç saniye sonra tekrar doğsun")]
-            public float urunGeriGelmeGecikmesi = 2f;
         }
 
-        enum Durum { Yuruyor, Bekliyor, Kasada, Serviste, Cikiyor, Uzakta }
+        enum Durum { Yuruyor, Bekliyor, Sirada, Kasada, Serviste, Cikiyor, Uzakta }
 
         [Header("Rota (ilki dışarıdaki başlangıç, sonuncusu kasanın önü)")]
         [SerializeField] Nokta[] path;
@@ -37,13 +34,12 @@ namespace Market
         [Tooltip("Ürün kasaya konduğunda çalınacak ses")]
         [SerializeField] AudioSource kasaUrunSesi;
 
+        [Tooltip("Kasa doluyken arkadaki müşterinin duracağı yer, öndekine göre")]
+        [SerializeField] Vector3 siraAdimi = new Vector3(-1.4f, 0f, 0.5f);
+
         [Header("Raf")]
-        [Tooltip("Ürünün doğduğu SpawnPad (UrunSpawner script'i olan obje)")]
+        [Tooltip("Marketin ortak stoğu; müşteri ürünü olan raflardan birini seçer")]
         [SerializeField] UrunSpawner rafUrunu;
-        [Tooltip("Rafın ön yüzünde müşterinin duracağı nokta")]
-        [SerializeField] Transform rafOnNoktasi;
-        [Tooltip("Rafın arka yüzünde müşterinin duracağı nokta")]
-        [SerializeField] Transform rafArkaNoktasi;
 
         [Header("Görünüm")]
         [Tooltip("Karakterin Visual objesi (gidince gizlenir)")]
@@ -65,16 +61,33 @@ namespace Market
         Durum durum;
         int hedefIndex;
         float bekleSayaci;
-        float baslangicSayaci;
         float uzaktaSayaci;
         Collider body;
-        bool arkaYuzSecildi;
-        bool hazirRafSecildi;
+        Transform rafYuzu;        // alışveriş yapacağım raf yüzü
+        Vector3 rafNoktasi;
         NavMeshAgent agent;
         bool hedefGonderildi;
         bool yolHatasiBildirildi;
         GameObject alinanUrun;    // raftan aldığım; başka müşterininkiyle karışmasın
         GameObject kasadakiUrun;
+
+        // her kasanın sırası: kasaya yürüyen ve bekleyen müşteriler, en öndeki 0
+        static readonly Dictionary<OdemeAlani, List<MarketCustomerHareket>> siralar = new Dictionary<OdemeAlani, List<MarketCustomerHareket>>();
+        int gidilenSira;
+
+        List<MarketCustomerHareket> Sira
+        {
+            get
+            {
+                if (!siralar.TryGetValue(odemeAlani, out var sira)) siralar[odemeAlani] = sira = new List<MarketCustomerHareket>();
+                return sira;
+            }
+        }
+
+        public static MarketCustomerHareket SiraBasi(OdemeAlani kasa) =>
+            kasa != null && siralar.TryGetValue(kasa, out var sira) && sira.Count > 0 ? sira[0] : null;
+
+        void OnDisable() => Sira.Remove(this);
 
         public bool IsWaiting => durum == Durum.Kasada;
         public OdemeAlani Kasa => odemeAlani;
@@ -96,23 +109,25 @@ namespace Market
 
         void Start()
         {
-            baslangicSayaci = baslangicBekleme;
-            GirisiBaslat();
+            Uzaklas();
+            uzaktaSayaci = baslangicBekleme;
         }
 
         void Update()
         {
-            if (baslangicSayaci > 0f)
-            {
-                baslangicSayaci -= Time.deltaTime;
-                return;
-            }
-
             switch (durum)
             {
                 case Durum.Yuruyor:
-                    if (MoveTo(AktifHedef().position))
+                    if (!hedefGonderildi && hedefIndex == path.Length - 1) gidilenSira = Sira.IndexOf(this);
+                    Vector3 kayma = hedefIndex == path.Length - 1 ? siraAdimi * gidilenSira : Vector3.zero;
+                    if (MoveTo(HedefYeri() + kayma))
                     {
+                        if (hedefIndex == path.Length - 1 && gidilenSira > 0)
+                        {
+                            durum = Durum.Sirada;
+                            break;
+                        }
+
                         if (hedefIndex == path.Length - 1 && rafUrunu != null && kasadakiUrun == null)
                         {
                             kasadakiUrun = rafUrunu.KasadaUrunGoster(alinanUrun, kasaUrunNoktasi);
@@ -125,21 +140,15 @@ namespace Market
 
                         if (path[hedefIndex].varincaUrunuAl && rafUrunu != null)
                         {
-                            if (rafUrunu.HazirUrunlerKullaniliyor)
+                            alinanUrun = rafUrunu.UrunAl(rafYuzu);
+                            if (alinanUrun == null)
                             {
-                                alinanUrun = rafUrunu.HazirUrunuAl(arkaYuzSecildi);
-                                if (alinanUrun == null) alinanUrun = rafUrunu.HazirUrunuAl(!arkaYuzSecildi);
-                                if (alinanUrun == null)
-                                {
-                                    KizginCik();
-                                    break;
-                                }
+                                // ben gelene kadar bitmiş: başka rafa bak, hiçbirinde yoksa kız
+                                if (rafUrunu.Stok > 0) RafSec();
+                                else KizginCik();
+                                break;
                             }
-                            else rafUrunu.UrunuAl();
                         }
-
-                        if (path[hedefIndex].varincaUrunuGeriGetir && rafUrunu != null)
-                            rafUrunu.GeriGetir(path[hedefIndex].urunGeriGelmeGecikmesi);
 
                         float bekleme = path[hedefIndex].beklemeSuresi;
                         if (bekleme > 0f)
@@ -152,10 +161,19 @@ namespace Market
                     break;
 
                 case Durum.Bekliyor:
-                    transform.rotation = Quaternion.RotateTowards(
-                        transform.rotation, AktifHedef().rotation, turnSpeed * Time.deltaTime);
+                    if (path[hedefIndex].varincaUrunuAl && rafYuzu != null) TurnTowards(rafYuzu.parent.parent.position);
                     bekleSayaci -= Time.deltaTime;
                     if (bekleSayaci <= 0f) SonrakiNokta();
+                    break;
+
+                case Durum.Sirada:
+                    if (faceTarget != null) TurnTowards(faceTarget.position);
+                    if (Sira.IndexOf(this) < gidilenSira)
+                    {
+                        // öndeki gitti, bir adım ilerle
+                        durum = Durum.Yuruyor;
+                        hedefGonderildi = false;
+                    }
                     break;
 
                 case Durum.Kasada:
@@ -165,7 +183,10 @@ namespace Market
 
                 case Durum.Cikiyor:
                     // Ara noktalara uğramadan doğrudan dış noktaya yürü
-                    if (MoveTo(path[0].hedef.position))
+                    // kapıda aynı noktaya itişmesinler, dışarı çıkmış olması yeter
+                    Vector3 kapi = path[0].hedef.position - transform.position;
+                    kapi.y = 0f;
+                    if (MoveTo(path[0].hedef.position) || kapi.sqrMagnitude < 1.4f)
                         Uzaklas();
                     break;
 
@@ -195,6 +216,7 @@ namespace Market
 
         public void FinishService()
         {
+            Sira.Remove(this);
             if (kasaUrunSesi != null) kasaUrunSesi.Stop();
             if (kasadakiUrun != null)
             {
@@ -223,6 +245,7 @@ namespace Market
                 enabled = false;
                 return;
             }
+            agent.enabled = true;
             if (!NavMesh.SamplePosition(path[0].hedef.position, out NavMeshHit baslangic, 0.5f, agent.areaMask) ||
                 !agent.Warp(baslangic.position))
             {
@@ -234,25 +257,24 @@ namespace Market
             agent.ResetPath();
             hedefGonderildi = false;
             yolHatasiBildirildi = false;
-            hazirRafSecildi = false;
-            if (rafUrunu != null && rafUrunu.HazirUrunlerKullaniliyor)
-            {
-                bool onUygun = rafOnNoktasi != null && rafUrunu.YuzdeUrunVarMi(false);
-                bool arkaUygun = rafArkaNoktasi != null && rafUrunu.YuzdeUrunVarMi(true);
-                hazirRafSecildi = onUygun || arkaUygun;
-                arkaYuzSecildi = arkaUygun && (!onUygun || Random.value < 0.5f);
-            }
             transform.rotation = path[0].hedef.rotation;
             SetVisible(true);
             hedefIndex = 0;
             SonrakiNokta();
         }
 
-        Transform AktifHedef()
+        Vector3 HedefYeri() => path[hedefIndex].varincaUrunuAl ? rafNoktasi : path[hedefIndex].hedef.position;
+
+        // ürünü olan raflardan birine yönelir; hiç yoksa her zamanki rafın önüne gidip boş olduğunu görür
+        void RafSec()
         {
-            if (hazirRafSecildi && path[hedefIndex].varincaUrunuAl)
-                return arkaYuzSecildi ? rafArkaNoktasi : rafOnNoktasi;
-            return path[hedefIndex].hedef;
+            rafYuzu = null; // kendi eski rafım beni engellemesin
+            var mesgul = new List<Transform>();
+            foreach (var m in transform.parent.GetComponentsInChildren<MarketCustomerHareket>()) mesgul.Add(m.rafYuzu);
+            rafYuzu = rafUrunu.DoluYuz(mesgul);
+            rafNoktasi = rafYuzu != null ? rafUrunu.DurmaNoktasi(rafYuzu) : path[hedefIndex].hedef.position;
+            rafNoktasi.y = transform.position.y; // market zemini: altındaki istasyon zemininin NavMesh'i seçilmesin
+            hedefGonderildi = false;
         }
 
         void SonrakiNokta()
@@ -266,6 +288,9 @@ namespace Market
                 durum = Durum.Kasada;
                 return;
             }
+            if (path[hedefIndex].varincaUrunuAl) RafSec();
+            else rafYuzu = null;
+            if (hedefIndex == path.Length - 1) Sira.Add(this);
             durum = Durum.Yuruyor;
         }
 
@@ -274,6 +299,7 @@ namespace Market
         {
             if (kizginIkon != null) kizginIkon.SetActive(true);
             BenzinIstasyonu.Olaylar.Bildir(BenzinIstasyonu.Olay.MusteriKizdi);
+            rafYuzu = null;
             durum = Durum.Cikiyor;
             hedefGonderildi = false;
             yolHatasiBildirildi = false;
@@ -282,11 +308,7 @@ namespace Market
         void Uzaklas()
         {
             if (kizginIkon != null) kizginIkon.SetActive(false);
-            if (agent.isOnNavMesh)
-            {
-                agent.isStopped = true;
-                agent.ResetPath();
-            }
+            agent.enabled = false; // görünmezken kapının önünü tıkamasın
             SetVisible(false);
             uzaktaSayaci = tekrarGelmeSuresi;
             durum = Durum.Uzakta;
@@ -329,7 +351,10 @@ namespace Market
             }
 
             if (agent.pathPending) return false;
-            if (agent.pathStatus != NavMeshPathStatus.PathComplete)
+            // market zemininde üst üste birkaç NavMesh var, varılabilen yol da "yarım" görünebiliyor; ucu hedefe yetiyorsa sorun yok
+            Vector3 eksik = agent.pathEndPosition - target;
+            eksik.y = 0f;
+            if (agent.pathStatus != NavMeshPathStatus.PathComplete && eksik.sqrMagnitude > 0.25f)
             {
                 YolHatasi("Rota hedefine tam bir yol bulunamadı. Hedefi, engelleri ve NavMesh bağlantılarını kontrol edin.");
                 return false;
@@ -338,7 +363,10 @@ namespace Market
             if (agent.velocity.sqrMagnitude > 0.001f)
                 TurnTowards(transform.position + agent.velocity);
 
-            if (agent.remainingDistance > agent.stoppingDistance + 0.02f) return false;
+            float kalan = agent.remainingDistance;
+            // raf önü kalabalıksa tam noktaya itişmesin, yakınında durmuşsa yeter
+            bool yaninda = path[hedefIndex].varincaUrunuAl && durum == Durum.Yuruyor && kalan < 0.8f && agent.velocity.sqrMagnitude < 0.01f;
+            if (kalan > agent.stoppingDistance + 0.02f && !yaninda) return false;
             agent.isStopped = true;
             agent.ResetPath();
             return true;

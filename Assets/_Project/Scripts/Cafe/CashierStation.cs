@@ -12,9 +12,6 @@ namespace BenzinIstasyonu
     [RequireComponent(typeof(Collider))]
     public class CashierStation : MonoBehaviour
     {
-        [Tooltip("Bu kasaya gelen müşteri")]
-        [SerializeField] CafeCustomer customer;
-
         [Tooltip("Kasa göstergesi (yeşil alanı yanıp söndüren script)")]
         [SerializeField] CashRegisterIndicator indicator;
 
@@ -38,6 +35,8 @@ namespace BenzinIstasyonu
 
         [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
         [SerializeField] GameObject worker;
+
+        CafeCustomer customer => CafeCustomer.First; // sıranın başındaki
 
         Collider zone;
         Collider player;
@@ -124,6 +123,7 @@ namespace BenzinIstasyonu
         // Bağlı bütün cihazlara bakılır (birden fazla klavye/fare olabilir).
         bool InteractPressed()
         {
+            if (Time.timeScale == 0f) return false; // gün sonu, menü ya da ağaç açık
             foreach (InputDevice device in InputSystem.devices)
             {
                 if (device is Keyboard keyboard && keyboard.eKey.wasPressedThisFrame) return true;

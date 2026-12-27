@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BenzinIstasyonu
@@ -27,6 +28,15 @@ namespace BenzinIstasyonu
         [Tooltip("Gittikten kaç saniye sonra tekrar gelsin")]
         [SerializeField] float returnDelay = 5f;
 
+        [Tooltip("İlk kez kaç saniye sonra gelsin")]
+        [SerializeField] float startDelay = 0f;
+
+        [Tooltip("Kasa doluyken arkadaki müşterinin duracağı yer, öndekine göre")]
+        [SerializeField] Vector3 queueStep = new Vector3(0f, 0f, -1.4f);
+
+        [Tooltip("Çıkarken yolun bu kadar yanından yürür, içeri girenle çarpışmaz")]
+        [SerializeField] Vector3 exitOffset = new Vector3(-1.2f, 0f, 0f);
+
         [Tooltip("Müşterinin görünen kısmı (gidince gizlenir)")]
         [SerializeField] GameObject visual;
 
@@ -40,6 +50,10 @@ namespace BenzinIstasyonu
 
         /// <summary>Kasanın önünde servis bekliyor mu?</summary>
         public bool IsWaiting => Current == State.Waiting;
+
+        // kasaya yaklaşan ve bekleyen müşteriler, en öndeki 0
+        static readonly List<CafeCustomer> queue = new List<CafeCustomer>();
+        public static CafeCustomer First => queue.Count > 0 ? queue[0] : null;
 
         Collider body;
         int targetIndex;
@@ -57,18 +71,30 @@ namespace BenzinIstasyonu
 
         void Start()
         {
-            WalkIn();
+            if (startDelay <= 0f) WalkIn();
+            else
+            {
+                GoAway();
+                awayTimer = startDelay;
+            }
         }
+
+        void OnDisable() => queue.Remove(this);
 
         void Update()
         {
             switch (Current)
             {
                 case State.WalkingIn:
-                    if (MoveTo(path[targetIndex].position))
+                    bool toRegister = targetIndex == path.Length - 1;
+                    if (toRegister && !queue.Contains(this)) queue.Add(this);
+                    // önümde biri varsa arkasında dururum, sıra ilerledikçe ben de ilerlerim
+                    Vector3 step = toRegister ? queueStep * queue.IndexOf(this) : Vector3.zero;
+                    if (MoveTo(path[targetIndex].position + step))
                     {
-                        targetIndex++;
-                        if (targetIndex >= path.Length) Current = State.Waiting;
+                        if (!toRegister) targetIndex++;
+                        else if (First == this) Current = State.Waiting;
+                        else TurnTowards(faceTarget.position);
                     }
                     break;
 
@@ -78,7 +104,7 @@ namespace BenzinIstasyonu
                     break;
 
                 case State.WalkingOut:
-                    if (MoveTo(path[targetIndex].position))
+                    if (MoveTo(path[targetIndex].position + exitOffset))
                     {
                         targetIndex--;
                         if (targetIndex < 0) GoAway();
@@ -111,6 +137,7 @@ namespace BenzinIstasyonu
         /// <summary>Sipariş bitti: müşteri geldiği yoldan çıkar.</summary>
         public void FinishService()
         {
+            queue.Remove(this);
             ShowProgress(false);
             Current = State.WalkingOut;
             targetIndex = path.Length - 2;

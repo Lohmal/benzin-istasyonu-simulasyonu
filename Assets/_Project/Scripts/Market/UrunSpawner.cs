@@ -1,154 +1,117 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Marketin ortak stoğu. Bütün raflardaki ürünler stokla birlikte azalır: müşteri hangi raftan
+/// alırsa o raf seyrelir, koli gelince boş yerler yeniden dolar.
+/// </summary>
 public class UrunSpawner : MonoBehaviour
 {
-    [SerializeField] private GameObject urunPrefab;
-    [Header("Hazır raf ürünleri")]
-    [SerializeField] private GameObject[] onYuzUrunleri;
-    [SerializeField] private GameObject[] arkaYuzUrunleri;
-
-    [Header("Stok")]
+    [Tooltip("Rafların ürün dizili yüzleri; her ürün bu objelerin çocuğu")]
+    [SerializeField] private Transform[] rafYuzleri;
+    [Tooltip("Raflar tamamen doluyken kaç müşteriye yeter")]
+    [SerializeField] private int kapasite = 24;
     [Tooltip("Yeni oyunda rafta kaç ürün olsun")]
-    [SerializeField] private int baslangicStok = 5;
+    [SerializeField] private int baslangicStok = 10;
     [SerializeField] private StokTabelasi[] stokTabelalari;
 
-    [Tooltip("Raftaki bütün ürünlerin kökü; stok sayılmayan dekor ürünler de stokla birlikte azalır")]
-    [SerializeField] private Transform rafUrunKoku;
-
     private const string StokKey = "bi_stok";
-    private readonly List<GameObject> hazirUrunler = new List<GameObject>();
-    private readonly List<GameObject> dekorUrunler = new List<GameObject>();
-    public bool HazirUrunlerKullaniliyor =>
-        (onYuzUrunleri != null && onYuzUrunleri.Length > 0) ||
-        (arkaYuzUrunleri != null && arkaYuzUrunleri.Length > 0);
+    private const float DurmaMesafesi = 1.25f;
 
-    private float timer;           // doğmasına kalan süre
-    private bool dogabilir = true; // false iken yeni ürün üretilmez
+    private readonly List<GameObject> urunler = new List<GameObject>();
 
-    // raftaki ürün sayısı. koli gelmedikçe artmaz, 0 olunca müşteri kızıp gider
-    public int Stok
-    {
-        get
-        {
-            int sayi = 0;
-            foreach (GameObject urun in hazirUrunler) if (urun.activeSelf) sayi++;
-            return sayi;
-        }
-    }
+    // koli gelmedikçe artmaz, 0 olunca müşteri kızıp gider
+    public int Stok { get; private set; }
 
     void Awake()
     {
-        foreach (GameObject urun in onYuzUrunleri) if (urun != null) hazirUrunler.Add(urun);
-        foreach (GameObject urun in arkaYuzUrunleri) if (urun != null) hazirUrunler.Add(urun);
-        if (rafUrunKoku != null)
-            foreach (MeshRenderer r in rafUrunKoku.GetComponentsInChildren<MeshRenderer>(true))
-                if (!hazirUrunler.Exists(u => r.transform.IsChildOf(u.transform))) dekorUrunler.Add(r.gameObject);
-        foreach (GameObject urun in hazirUrunler) urun.SetActive(false);
+        foreach (Transform yuz in rafYuzleri)
+            foreach (Transform urun in yuz)
+            {
+                urun.gameObject.SetActive(false);
+                urunler.Add(urun.gameObject);
+            }
         Doldur(PlayerPrefs.GetInt(StokKey, baslangicStok));
     }
 
-    // kolideki ürünleri rafın boş yerlerine dizer
+    // kolideki ürünleri rafların boş yerlerine dizer
     public void Doldur(int adet)
     {
-        while (adet-- > 0)
-        {
-            List<GameObject> bos = hazirUrunler.FindAll(u => !u.activeSelf);
-            if (bos.Count == 0) break;
-            bos[Random.Range(0, bos.Count)].SetActive(true);
-        }
-        StokDegisti();
+        Stok = Mathf.Min(Stok + adet, kapasite);
+        Esitle(null);
     }
 
-    private void StokDegisti()
+    // müşterinin gideceği raf yüzü: ürünü olanlardan rastgele biri, mümkünse önü boş olan; hepsi boşsa null
+    public Transform DoluYuz(List<Transform> mesgul)
     {
-        PlayerPrefs.SetInt(StokKey, Stok);
-        // 101 ile atlayarak seç: raf bir uçtan değil her yerinden seyrelsin
-        int gorunen = hazirUrunler.Count == 0 ? 0 : dekorUrunler.Count * Stok / hazirUrunler.Count;
-        for (int i = 0; i < dekorUrunler.Count; i++) dekorUrunler[i].SetActive(i * 101 % dekorUrunler.Count < gorunen);
-        foreach (StokTabelasi tabela in stokTabelalari) tabela.Goster(Stok, hazirUrunler.Count);
+        var dolu = new List<Transform>();
+        foreach (Transform yuz in rafYuzleri)
+            if (UrunVar(yuz)) dolu.Add(yuz);
+        List<Transform> onuBos = dolu.FindAll(y => !mesgul.Contains(y));
+        if (onuBos.Count > 0) dolu = onuBos;
+        return dolu.Count == 0 ? null : dolu[Random.Range(0, dolu.Count)];
     }
 
-    void Update()
+    // yüzün önünde, raf boyunca rastgele bir yer
+    public Vector3 DurmaNoktasi(Transform yuz)
     {
-        if (HazirUrunlerKullaniliyor) return;
-        // Pad'de ürün duruyorsa bir şey yapma
-        if (GetComponentInChildren<Urun>() != null) return;
-
-        // Müşteri henüz kasaya varmadıysa bekle
-        if (!dogabilir) return;
-
-        timer -= Time.deltaTime;
-        if (timer > 0f) return;
-
-        Instantiate(urunPrefab, transform.position, transform.rotation, transform);
+        Vector3 orta = Vector3.zero;
+        foreach (Transform urun in yuz) orta += urun.position / yuz.childCount;
+        Vector3 raf = yuz.parent.parent.position;
+        Vector3 disari = orta - raf;
+        disari.y = 0f;
+        disari.Normalize();
+        Vector3 nokta = raf + disari * DurmaMesafesi + Vector3.Cross(Vector3.up, disari) * Random.Range(-0.8f, 0.8f);
+        nokta.y = 0f;
+        return nokta;
     }
 
-    // Müşteri rafa vardı: ürünü al, yenisi şimdilik doğmasın
-    public void UrunuAl()
+    // o yüzden bir ürün alır; bu arada başkası bitirdiyse null
+    public GameObject UrunAl(Transform yuz)
     {
-        Urun urun = GetComponentInChildren<Urun>();
-        if (urun != null) Destroy(urun.gameObject);
-        dogabilir = false;
-    }
-
-    public bool YuzdeUrunVarMi(bool arkaYuz)
-    {
-        GameObject[] urunler = arkaYuz ? arkaYuzUrunleri : onYuzUrunleri;
-        if (urunler == null) return false;
-        foreach (GameObject urun in urunler)
-            if (urun != null && urun.activeInHierarchy) return true;
-        return false;
-    }
-
-    // raftan bir ürün alır ve onu döndürür; o yüz boşsa null
-    public GameObject HazirUrunuAl(bool arkaYuz)
-    {
-        GameObject[] urunler = arkaYuz ? arkaYuzUrunleri : onYuzUrunleri;
-        if (urunler == null) return null;
-
-        int sayi = 0;
-        foreach (GameObject urun in urunler)
-            if (urun != null && urun.activeInHierarchy) sayi++;
-        if (sayi == 0) return null;
-
-        int secim = Random.Range(0, sayi);
-        foreach (GameObject urun in urunler)
-        {
-            if (urun == null || !urun.activeInHierarchy) continue;
-            if (secim-- != 0) continue;
-            urun.SetActive(false);
-            StokDegisti();
-            return urun;
-        }
-        return null;
+        if (yuz == null || !UrunVar(yuz)) return null;
+        GameObject alinan = null;
+        foreach (Transform urun in yuz)
+            if (urun.gameObject.activeSelf) alinan = urun.gameObject;
+        Stok--;
+        Esitle(yuz);
+        return alinan;
     }
 
     // müşterinin raftan aldığı ürünün kopyasını kasaya koyar
     public GameObject KasadaUrunGoster(GameObject kaynak, Transform nokta)
     {
         if (nokta == null || kaynak == null) return null;
-
         GameObject gorsel = Instantiate(kaynak, nokta.position, nokta.rotation);
         gorsel.transform.localScale = kaynak.transform.lossyScale;
-        foreach (MonoBehaviour bilesen in gorsel.GetComponentsInChildren<MonoBehaviour>(true))
-            bilesen.enabled = false;
-        foreach (Collider carpisma in gorsel.GetComponentsInChildren<Collider>(true))
-            carpisma.enabled = false;
-        foreach (Rigidbody govde in gorsel.GetComponentsInChildren<Rigidbody>(true))
-        {
-            govde.isKinematic = true;
-            govde.useGravity = false;
-        }
+        foreach (Collider carpisma in gorsel.GetComponentsInChildren<Collider>(true)) carpisma.enabled = false;
         gorsel.SetActive(true);
         return gorsel;
     }
 
-    // Müşteri kasaya vardı: verilen saniye sonra yeni ürün doğsun
-    public void GeriGetir(float saniye)
+    private static bool UrunVar(Transform yuz)
     {
-        if (HazirUrunlerKullaniliyor) return; // raf koliyle doluyor
-        timer = saniye;
-        dogabilir = true;
+        foreach (Transform urun in yuz)
+            if (urun.gameObject.activeSelf) return true;
+        return false;
+    }
+
+    // görünen ürün sayısını stokla eşitler; azalırken önce verilen yüz boşalır
+    private void Esitle(Transform oncelikli)
+    {
+        PlayerPrefs.SetInt(StokKey, Stok);
+        int hedef = urunler.Count * Stok / kapasite;
+        var gorunen = new List<GameObject>();
+        var gizli = new List<GameObject>();
+        foreach (GameObject urun in urunler)
+        {
+            List<GameObject> liste = urun.activeSelf ? gorunen : gizli;
+            liste.Insert(Random.Range(0, liste.Count + 1), urun); // karışık sırada
+        }
+        // öncelikli yüzdekiler sona, yani ilk alınacak yere
+        gorunen.Sort((x, y) => (x.transform.parent == oncelikli).CompareTo(y.transform.parent == oncelikli));
+        for (int i = gorunen.Count - 1; i >= hedef; i--) gorunen[i].SetActive(false);
+        for (int i = 0; i < hedef - gorunen.Count; i++) gizli[i].SetActive(true);
+        foreach (StokTabelasi tabela in stokTabelalari) tabela.Goster(Stok, kapasite);
     }
 }

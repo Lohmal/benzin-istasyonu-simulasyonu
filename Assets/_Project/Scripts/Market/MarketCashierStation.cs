@@ -5,7 +5,6 @@ namespace Market
 {
     public class MarketCashierStation : MonoBehaviour
     {
-        [SerializeField] MarketCustomerHareket customer;
         [SerializeField] OdemeAlani odemeAlani;
 
         [Tooltip("Siparişin hazırlanma süresi (saniye)")]
@@ -20,6 +19,8 @@ namespace Market
         [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
         [SerializeField] GameObject worker;
 
+        MarketCustomerHareket customer => MarketCustomerHareket.SiraBasi(odemeAlani);
+
         bool serving;
         bool hintAcik;
         float progress;
@@ -29,15 +30,14 @@ namespace Market
         // kasiyer alındıysa oyuncu kasada sayılır
         bool PlayerHere => WorkerHere || (odemeAlani != null && odemeAlani.OyuncuAlandaMi());
 
-        // Müşteri BU kasaya mı geldi?
-        bool CustomerAtMyStation => customer != null && customer.Kasa == odemeAlani;
+        // Bu kasanın sırasında müşteri var mı?
+        bool CustomerAtMyStation => customer != null;
 
         public bool CanStartOrder =>
             PlayerHere && !serving && CustomerAtMyStation && customer.IsWaiting;
 
         void Update()
         {
-            // Müşteri başka kasaya gidiyorsa bu istasyon hiçbir şeye dokunmaz
             if (!CustomerAtMyStation) return;
 
             // İpucu: sadece bu istasyon açtıysa kapatır
@@ -97,6 +97,7 @@ namespace Market
 
         static bool InteractPressed()
         {
+            if (Time.timeScale == 0f) return false; // gün sonu, menü ya da ağaç açık
             foreach (InputDevice device in InputSystem.devices)
             {
                 if (device is Keyboard k && k.eKey.wasPressedThisFrame) return true;
