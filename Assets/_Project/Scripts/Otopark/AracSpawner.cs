@@ -19,7 +19,7 @@ public class AracSpawner : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(araliksn);
+            yield return new WaitForSeconds(araliksn / BenzinIstasyonu.Memnuniyet.MusteriCarpani);
             if (aktif >= maxAraba) continue;
             while (!BenzinIstasyonu.TrafikAraci.YerBos(dogmaNoktasi.position)) yield return null;
 

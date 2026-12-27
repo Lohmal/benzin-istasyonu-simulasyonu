@@ -53,7 +53,7 @@ public class ArabaSpawner : MonoBehaviour
     {
         yeniArabaBekleniyor = true;
 
-        yield return new WaitForSeconds(yeniArabaBeklemeSuresi);
+        yield return new WaitForSeconds(yeniArabaBeklemeSuresi / BenzinIstasyonu.Memnuniyet.MusteriCarpani);
         while (!BenzinIstasyonu.TrafikAraci.YerBos(spawnNoktasi.position)) yield return null;
 
         // 5 arabadan rastgele birini seç

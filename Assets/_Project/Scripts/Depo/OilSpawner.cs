@@ -55,6 +55,7 @@ public class OilSpawner : MonoBehaviour
         cleaned += Time.deltaTime;
         if (cleaned < cleanTime) return;
         CoinWallet.Add(reward);
+        Olaylar.Bildir(Olay.YagTemizlendi);
         Hide();
     }
 
@@ -83,9 +84,8 @@ public class OilSpawner : MonoBehaviour
     void OnGUI()
     {
         if (!spill.activeSelf || !PlayerNear()) return;
-        string text = player.IsCarrying() ? "Kaygan! Etrafından geç"
-            : cleaned > 0f ? "Temizleniyor %" + Mathf.RoundToInt(cleaned / cleanTime * 100f)
-            : "[E] Basılı tut: Temizle";
-        InteractHint.Draw(spill.transform.position + Vector3.up, text);
+        Vector3 place = spill.transform.position + Vector3.up;
+        if (cleaned > 0f) InteractHint.DrawProgress(place, cleaned / cleanTime, "Temizleniyor");
+        else InteractHint.Draw(place, player.IsCarrying() ? "Kaygan! Etrafından geç" : "[E] Basılı tut: Temizle");
     }
 }

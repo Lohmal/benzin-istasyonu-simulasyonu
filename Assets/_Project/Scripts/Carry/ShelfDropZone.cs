@@ -12,7 +12,11 @@ public class ShelfDropZone : MonoBehaviour
         if (carrier == null) return;          // karakter değil
         if (!carrier.IsCarrying()) return;    // eli boş gelmiş
 
-        while (carrier.IsCarrying()) Deliver(carrier.HandOver());
+        while (carrier.IsCarrying())
+        {
+            Deliver(carrier.HandOver());
+            BenzinIstasyonu.Olaylar.Bildir(BenzinIstasyonu.Olay.KoliTeslim);
+        }
     }
 
     // oyuncu ya da depo görevlisi kutuyu rafa koyar. para burada değil, müşteri kasada ödeyince kazanılıyor

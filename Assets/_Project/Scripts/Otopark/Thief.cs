@@ -93,7 +93,7 @@ public class Thief : MonoBehaviour
         stolenCoins++;
         stolenValue += coin.Value;
         Destroy(coin.gameObject);
-        label.text = "HIRSIZ\n" + stolenValue + " coin";
+        label.text = stolenValue + " coin";
         if (stolenCoins == 1) Say("Hırsız para çalıyor!");
         if (stolenCoins >= maxCoins) RunAway();
     }
@@ -107,12 +107,14 @@ public class Thief : MonoBehaviour
     private void Escape()
     {
         Say("Hırsız " + stolenValue + " coin çaldı!");
+        Olaylar.Bildir(Olay.HirsizKacti);
         Destroy(gameObject);
     }
 
     // sopa yedi
     public void Hit()
     {
+        if (hitTime < 0f) Olaylar.Bildir(Olay.HirsizYakalandi);
         KnockDown(player.position, reward, "Hırsızı yakaladın!  +" + (stolenValue + reward));
     }
 

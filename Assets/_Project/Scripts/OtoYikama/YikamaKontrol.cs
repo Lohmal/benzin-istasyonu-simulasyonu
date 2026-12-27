@@ -51,6 +51,7 @@ public class YikamaKontrol : MonoBehaviour
     public void YikamayiDurdur()
     {
         yikamaAktif = false;
+        BenzinIstasyonu.Olaylar.Bildir(BenzinIstasyonu.Olay.ArabaYikandi);
         Calistir(false);
         yikamaAlani.material = bosMaterial;
 

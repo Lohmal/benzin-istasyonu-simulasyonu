@@ -22,9 +22,14 @@ namespace BenzinIstasyonu
         void Awake()
         {
             if (govde == null) govde = GetComponentInChildren<Renderer>();
+            Boya(Renkler[Random.Range(0, Renkler.Length)]);
+        }
+
+        public void Boya(Color renk)
+        {
             var block = new MaterialPropertyBlock();
             govde.GetPropertyBlock(block, 0);
-            block.SetColor(BaseColor, Renkler[Random.Range(0, Renkler.Length)]);
+            block.SetColor(BaseColor, renk);
             govde.SetPropertyBlock(block, 0);
         }
 

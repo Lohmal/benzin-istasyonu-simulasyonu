@@ -67,6 +67,7 @@ namespace Market
             {
                 serving = false;
                 customer.FinishService();
+                BenzinIstasyonu.Olaylar.Bildir(BenzinIstasyonu.Olay.MarketSatisi);
                 DropCoins();
             }
         }

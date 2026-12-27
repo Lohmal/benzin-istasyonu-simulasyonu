@@ -86,6 +86,7 @@ namespace BenzinIstasyonu
             {
                 serving = false;
                 customer.FinishService();
+                Olaylar.Bildir(Olay.KafeSatisi);
                 DropCoins();
             }
         }

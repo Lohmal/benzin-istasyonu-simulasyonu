@@ -171,7 +171,7 @@ namespace Market
 
                 case Durum.Uzakta:
                     if (!tekrarGel) break;
-                    uzaktaSayaci -= Time.deltaTime;
+                    uzaktaSayaci -= Time.deltaTime * BenzinIstasyonu.Memnuniyet.MusteriCarpani;
                     if (uzaktaSayaci <= 0f) GirisiBaslat();
                     break;
             }
@@ -273,6 +273,7 @@ namespace Market
         void KizginCik()
         {
             if (kizginIkon != null) kizginIkon.SetActive(true);
+            BenzinIstasyonu.Olaylar.Bildir(BenzinIstasyonu.Olay.MusteriKizdi);
             durum = Durum.Cikiyor;
             hedefGonderildi = false;
             yolHatasiBildirildi = false;
