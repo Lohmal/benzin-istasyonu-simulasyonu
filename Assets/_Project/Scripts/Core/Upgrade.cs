@@ -4,7 +4,7 @@ namespace BenzinIstasyonu
 {
     /// <summary>
     /// Geliştirme ağacından alınan yükseltme. Açıldığında oyuncunun koşma hızını, taşıyabildiği
-    /// koli sayısını ve oto yıkamanın hızını artırır; kapanınca geri alır.
+    /// koli sayısını, oto yıkamanın ve depo görevlisinin hızını artırır; kapanınca geri alır.
     /// </summary>
     public class Upgrade : MonoBehaviour
     {
@@ -17,9 +17,13 @@ namespace BenzinIstasyonu
         [Tooltip("Oyuncunun aynı anda taşıyabileceği fazladan koli")]
         [SerializeField] int carryBonus;
 
+        [Tooltip("Depo görevlisinin yürüme hızı çarpanı (1 = değişmez)")]
+        [SerializeField] float workerSpeed = 1f;
+
         PlayerMovement player;
         BoxCarrier carrier;
         ArabaSpawner wash;
+        DepoWorker worker;
 
         void OnEnable()
         {
@@ -29,6 +33,8 @@ namespace BenzinIstasyonu
             if (carrier != null) carrier.Kapasite += carryBonus;
             wash = FindAnyObjectByType<ArabaSpawner>(FindObjectsInactive.Include);
             if (wash != null) wash.yikamaSuresi /= washSpeed;
+            worker = FindAnyObjectByType<DepoWorker>(FindObjectsInactive.Include);
+            if (worker != null) worker.SpeedMultiplier *= workerSpeed;
         }
 
         void OnDisable()
@@ -36,6 +42,7 @@ namespace BenzinIstasyonu
             if (player != null) player.UpgradeMultiplier /= playerSpeed;
             if (carrier != null) carrier.Kapasite -= carryBonus;
             if (wash != null) wash.yikamaSuresi *= washSpeed;
+            if (worker != null) worker.SpeedMultiplier /= workerSpeed;
         }
     }
 }

@@ -21,6 +21,9 @@ namespace BenzinIstasyonu
         [Tooltip("Gövde animasyonu (yürürken MoveSpeed alır)")]
         [SerializeField] Animator animator;
 
+        /// <summary>Geliştirme ağacından hızlanır.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         ProductBox carried;
         BoxSpawner targetPad;
         int index;     // route üzerindeki sıradaki nokta
@@ -83,8 +86,8 @@ namespace BenzinIstasyonu
             Vector3 to = target - transform.position;
             if (to.magnitude < 0.15f) { SetSpeed(0f); return true; }
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 720f * Time.deltaTime);
-            transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
-            SetSpeed(speed);
+            transform.position = Vector3.MoveTowards(transform.position, target, speed * SpeedMultiplier * Time.deltaTime);
+            SetSpeed(speed * SpeedMultiplier);
             return false;
         }
 
