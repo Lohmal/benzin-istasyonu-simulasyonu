@@ -23,7 +23,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Isik
-    second: {fileID: 2100000, guid: 57f0e55482725ee419488f85015a686d, type: 2}
+    second: {fileID: 2100000, guid: 8af2597516def144daf33235e8a5550c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
