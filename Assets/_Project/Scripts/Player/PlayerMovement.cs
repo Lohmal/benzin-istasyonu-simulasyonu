@@ -102,6 +102,7 @@ namespace BenzinIstasyonu
         // YENİ
         static bool JumpPressedThisFrame()
         {
+            if (Time.timeScale == 0f) return false; // gün sonu, menü ya da ağaç açık
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame) return true;
 

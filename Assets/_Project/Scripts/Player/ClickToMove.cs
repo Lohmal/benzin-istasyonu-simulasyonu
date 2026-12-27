@@ -63,7 +63,7 @@ namespace BenzinIstasyonu
             if (movement.HasDirectInput) Stop();
 
             Pointer pointer = Pointer.current; // fare ya da dokunmatik ekran
-            if (pointer != null && pointer.press.wasPressedThisFrame)
+            if (Time.timeScale > 0f && pointer != null && pointer.press.wasPressedThisFrame)
                 TrySetTarget(pointer.position.ReadValue());
 
             if (!hasTarget) return;

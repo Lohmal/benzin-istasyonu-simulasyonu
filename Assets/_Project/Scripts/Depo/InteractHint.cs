@@ -15,13 +15,14 @@ public static class InteractHint
     // sadece OnGUI'nin içinden çağrılmalı
     public static void Draw(Vector3 worldPos, string text)
     {
+        if (Time.timeScale == 0f) return; // pencere açıkken arkadan görünmesin
         if (ToScreen(worldPos, out Vector2 center)) DrawPill(center, text, false);
     }
 
     // aynı yazının altında dolan çubuk (benzin doldurma, temizleme)
     public static void DrawProgress(Vector3 worldPos, float amount, string text)
     {
-        if (!ToScreen(worldPos, out Vector2 center)) return;
+        if (Time.timeScale == 0f || !ToScreen(worldPos, out Vector2 center)) return;
         float u = Unit;
         Rect pill = DrawPill(center, text, false);
         Rect bar = new Rect(pill.x + 14f * u, pill.yMax + 6f * u, pill.width - 28f * u, 12f * u);
@@ -33,6 +34,7 @@ public static class InteractHint
     // ekranın sol altında sabit yazı: elde bir şey varken ne yapabileceğini gösterir
     public static void DrawCorner(string text)
     {
+        if (Time.timeScale == 0f) return;
         DrawPill(new Vector2(28f * Unit, Screen.height - 52f * Unit), text, true);
     }
 

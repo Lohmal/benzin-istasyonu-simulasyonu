@@ -45,6 +45,8 @@ public class BoxCarrier : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f) return; // gün sonu, menü ya da ağaç açık
+
         // G: elimde kutu varsa bırak
         if (dropAction.WasPressedThisFrame())
         {

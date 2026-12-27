@@ -176,6 +176,7 @@ namespace BenzinIstasyonu
         /// </summary>
         private bool IsEPressed()
         {
+            if (Time.timeScale == 0f) return false; // gün sonu, menü ya da ağaç açık
             if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) return true;
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) return true;
             return false;

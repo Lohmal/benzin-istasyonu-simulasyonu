@@ -45,7 +45,7 @@ namespace BenzinIstasyonu
             bool draw = Goster || !carrier.IsCarrying() && (target != null || swing < 1f);
             if (stickPivot.gameObject.activeSelf != draw) stickPivot.gameObject.SetActive(draw);
             if (swing < 1f) swing += Time.deltaTime / swingTime;
-            if (!draw || Goster || swing < 1f || !swingAction.WasPressedThisFrame()) return;
+            if (Time.timeScale == 0f || !draw || Goster || swing < 1f || !swingAction.WasPressedThisFrame()) return;
 
             swing = 0f;
             if (!InRange()) return;

@@ -31,7 +31,7 @@ public class ShutterButton : MonoBehaviour
         }
 
         if (!playerNear) return;
-        if (interactAction == null || !interactAction.WasPressedThisFrame()) return;
+        if (Time.timeScale == 0f || interactAction == null || !interactAction.WasPressedThisFrame()) return;
 
         shutter.Toggle();
 
