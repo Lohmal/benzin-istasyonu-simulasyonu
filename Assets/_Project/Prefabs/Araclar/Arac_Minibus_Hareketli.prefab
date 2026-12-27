@@ -117,12 +117,13 @@ MonoBehaviour:
   yol: []
   yol2: []
   hiz: 6
+  yolHizi: 10
   donusHizi: 240
-  kapiOnuIndex: 2
+  kapiOnuIndex: 3
   kapiBeklemeSuresi: 1
-  parkIndex: 4
+  parkIndex: 5
   parkSuresi: 8
-  bekleIndex: 0
+  bekleIndex: 1
 --- !u!114 &7007006792962077338
 MonoBehaviour:
   m_ObjectHideFlags: 0
