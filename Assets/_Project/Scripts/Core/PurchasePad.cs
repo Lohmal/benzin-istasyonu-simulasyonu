@@ -19,6 +19,9 @@ namespace BenzinIstasyonu
 
         [SerializeField] int price = 50;
 
+        [Tooltip("Ağaçtaki düğmenin ikonu")]
+        [SerializeField] Sprite icon;
+
         [Tooltip("Tam fiyatın akması kaç saniye sürsün")]
         [SerializeField] float payDuration = 2f;
 
@@ -38,6 +41,7 @@ namespace BenzinIstasyonu
 
         public string DisplayName => displayName;
         public PurchasePad Previous => previous;
+        public Sprite Icon => icon;
         public int Remaining => price - Paid;
         public float Progress => (float)Paid / price;
         public bool Bought => PlayerPrefs.GetInt("bi_satin_" + id, 0) == 1;

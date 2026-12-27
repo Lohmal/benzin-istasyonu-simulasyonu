@@ -5,55 +5,125 @@ using UnityEngine.SceneManagement;
 namespace BenzinIstasyonu
 {
     /// <summary>
-    /// Açılıştaki ana menü ve Esc ile gelen duraklatma menüsü (aynı pencere, başlığı değişir).
+    /// Açılıştaki ana menü (kendi kamerasıyla, karakter ve istasyon görünür) ve Esc ile gelen
+    /// duraklatma penceresi. Ana menüdeyken oyun içi göstergeler gizlenir.
     /// </summary>
     [DefaultExecutionOrder(100)] // ayarlar ve ağaç kendi pencerelerini kapattıktan sonra açılsın
     public class OyunMenusu : MonoBehaviour
     {
         const string Pencere = "menu";
 
-        [SerializeField] GameObject panel;
-        [SerializeField] TMPro.TMP_Text baslik;
-        [SerializeField] TMPro.TMP_Text devamYazisi;
+        [SerializeField] GameObject anaMenu;
+        [SerializeField] GameObject anaDugmeler;
+        [SerializeField] GameObject kiyafetler;
+        [SerializeField] GameObject duraklatma;
+        [SerializeField] CanvasGroup oyunGostergeleri;
         [SerializeField] TMPro.TMP_Text yeniOyunYazisi;
+        [SerializeField] TMPro.TMP_Text gunYazisi;
         [SerializeField] SettingsMenuController ayarlar;
         [SerializeField] GelistirmeAgaci agac;
+
+        [Header("Ana menü sahnesi")]
+        [SerializeField] Camera menuKamerasi;
+        [Tooltip("Kamera duruşları: ana menü ve kıyafet yakın çekimi")]
+        [SerializeField] Transform anaDurus;
+        [SerializeField] Transform kiyafetDurusu;
+        [SerializeField] Transform oyuncu;
+        [SerializeField] Animator oyuncuAnimatoru;
+        [Tooltip("Menü kadrajına giren karakterler, ana menüdeyken görünmez")]
+        [SerializeField] GameObject[] menudeGizle;
 
         // yeni gün sahneyi yeniden yükler; ana menü sadece oyun açılırken gelsin
         static bool oyunBasladi;
         bool silmeOnayi;
+        Quaternion oyuncuYonu;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Sifirla() => oyunBasladi = false;
 
-        void Start() => Goster(!oyunBasladi);
+        void Start()
+        {
+            duraklatma.SetActive(false);
+            kiyafetler.SetActive(false);
+            oyuncuYonu = oyuncu.rotation;
+            AnaMenu(!oyunBasladi);
+        }
+
+        void AnaMenu(bool ac)
+        {
+            anaMenu.SetActive(ac);
+            menuKamerasi.gameObject.SetActive(ac);
+            oyunGostergeleri.alpha = ac ? 0f : 1f;
+            oyunGostergeleri.blocksRaycasts = !ac;
+            // oyun duruyorken de karakter nefes alsın
+            oyuncuAnimatoru.updateMode = ac ? AnimatorUpdateMode.UnscaledTime : AnimatorUpdateMode.Normal;
+            Duraklatma.Ayarla(Pencere, ac);
+            foreach (GameObject g in menudeGizle)
+                foreach (Renderer r in g.GetComponentsInChildren<Renderer>()) r.enabled = !ac;
+            silmeOnayi = false;
+            yeniOyunYazisi.text = "Yeni Oyun";
+            gunYazisi.text = PlayerPrefs.GetInt(DayTimer.DayKey, 1) + ". gün   ·   " + CoinWallet.Coins + " coin";
+
+            if (!ac)
+            {
+                oyuncu.rotation = oyuncuYonu;
+                return;
+            }
+            menuKamerasi.transform.SetPositionAndRotation(anaDurus.position, anaDurus.rotation);
+            Vector3 bak = anaDurus.position - oyuncu.position;
+            bak.y = 0f;
+            oyuncu.rotation = Quaternion.LookRotation(bak);
+        }
 
         void Update()
         {
+            if (anaMenu.activeSelf)
+            {
+                Transform hedef = kiyafetler.activeSelf ? kiyafetDurusu : anaDurus;
+                float k = 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime);
+                Transform kamera = menuKamerasi.transform;
+                kamera.SetPositionAndRotation(Vector3.Lerp(kamera.position, hedef.position, k),
+                                              Quaternion.Slerp(kamera.rotation, hedef.rotation, k));
+            }
+
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             // en üstteki pencereyi kapat; hiçbiri açık değilse duraklat
             if (ayarlar.Acik) ayarlar.ToggleSettings();
+            else if (kiyafetler.activeSelf) Kiyafetler(false);
+            else if (anaMenu.activeSelf) return;
             else if (agac.Acik) agac.Degistir();
-            else if (panel.activeSelf) { if (oyunBasladi) Goster(false); }
-            else if (Time.timeScale > 0f) Goster(true); // gün sonu ekranında açılmaz
+            else if (duraklatma.activeSelf) Duraklat(false);
+            else if (Time.timeScale > 0f) Duraklat(true); // gün sonu ekranında açılmaz
         }
 
-        void Goster(bool ac)
+        void Duraklat(bool ac)
         {
-            silmeOnayi = false;
-            baslik.text = oyunBasladi ? "Duraklatıldı" : "Benzin İstasyonu";
-            devamYazisi.text = oyunBasladi ? "Devam Et" : "Oyna";
-            yeniOyunYazisi.text = "Yeni Oyun";
-            panel.SetActive(ac);
+            duraklatma.SetActive(ac);
             Duraklatma.Ayarla(Pencere, ac);
         }
 
         // ---- düğmeler ----
 
-        public void Devam()
+        public void Oyna()
         {
             oyunBasladi = true;
-            Goster(false);
+            AnaMenu(false);
+        }
+
+        public void Devam() => Duraklat(false);
+
+        public void Kiyafetler(bool ac)
+        {
+            kiyafetler.SetActive(ac);
+            anaDugmeler.SetActive(!ac);
+        }
+
+        public void AnaMenuyeDon()
+        {
+            PlayerPrefs.Save();
+            oyunBasladi = false;
+            Duraklatma.Sifirla();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         public void YeniOyun()
@@ -61,7 +131,7 @@ namespace BenzinIstasyonu
             if (!silmeOnayi)
             {
                 silmeOnayi = true;
-                yeniOyunYazisi.text = "Kayıt silinsin mi?";
+                yeniOyunYazisi.text = "Emin misin?";
                 return;
             }
             KaydiSil();

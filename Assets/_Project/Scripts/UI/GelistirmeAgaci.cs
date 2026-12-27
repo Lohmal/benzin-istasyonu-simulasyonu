@@ -20,7 +20,7 @@ namespace BenzinIstasyonu
         [SerializeField] GelistirmeDugumu dugumSablonu;
         [SerializeField] Image cizgiSablonu;
         [SerializeField] TMPro.TMP_Text coinYazisi;
-        [SerializeField] Vector2 aralik = new Vector2(290f, 92f);
+        [SerializeField] Vector2 aralik = new Vector2(310f, 100f);
 
         readonly List<GelistirmeDugumu> dugumler = new List<GelistirmeDugumu>();
         float satir;
@@ -64,7 +64,7 @@ namespace BenzinIstasyonu
         void Baglanti(Vector2 a, Vector2 b)
         {
             Vector2 d = ((RectTransform)dugumSablonu.transform).sizeDelta;
-            const float kalinlik = 4f;
+            const float kalinlik = 6f;
             float x0 = a.x + d.x, xo = (x0 + b.x) / 2f, ya = a.y - d.y / 2f, yb = b.y - d.y / 2f;
             Cizgi(x0, ya, xo - x0 + kalinlik, kalinlik);
             Cizgi(xo, Mathf.Max(ya, yb), kalinlik, Mathf.Abs(ya - yb) + kalinlik);
