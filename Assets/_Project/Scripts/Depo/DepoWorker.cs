@@ -4,7 +4,7 @@ namespace BenzinIstasyonu
 {
     /// <summary>
     /// Depo görevlisi: depodaki koli noktalarından koliyi alır, yol noktalarından geçerek
-    /// marketteki rafa götürür, rafta coin düşer ve geri döner. Satın alma kutucuğu açınca çalışmaya başlar.
+    /// marketteki rafa götürür ve geri döner. Geliştirme ağacından alınınca çalışmaya başlar.
     /// </summary>
     public class DepoWorker : MonoBehaviour
     {

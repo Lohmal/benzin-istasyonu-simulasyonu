@@ -36,11 +36,6 @@ public class ProductBox : MonoBehaviour
         return type != null ? type.JumpMultiplier() : 1f;
     }
 
-    public int Coins()
-    {
-        return type != null ? type.Coins() : 1;
-    }
-
     public int Products()
     {
         return type != null ? type.Products() : 1;
