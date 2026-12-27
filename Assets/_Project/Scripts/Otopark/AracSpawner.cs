@@ -21,6 +21,7 @@ public class AracSpawner : MonoBehaviour
         {
             yield return new WaitForSeconds(araliksn);
             if (aktif >= maxAraba) continue;
+            while (!BenzinIstasyonu.TrafikAraci.YerBos(dogmaNoktasi.position)) yield return null;
 
             GameObject prefab = aracPrefablari != null && aracPrefablari.Length > 0
                 ? aracPrefablari[Random.Range(0, aracPrefablari.Length)]

@@ -8,6 +8,7 @@ public class OtoAraba : MonoBehaviour
     [HideInInspector] public Transform[] yol2;  // ikinci park yerine giden rota (aynı uzunlukta)
 
     public float hiz = 5f;
+    public float yolHizi = 10f;
     public float donusHizi = 120f;
     public int kapiOnuIndex = 0;       // bariyer trigger'ının içindeki nokta
     public float kapiBeklemeSuresi = 1.5f;
@@ -23,8 +24,11 @@ public class OtoAraba : MonoBehaviour
     // giriş ve çıkış yolları kesişiyor: park koridorunda aynı anda tek araba hareket eder
     static OtoAraba koridordaki;
 
+    BenzinIstasyonu.TrafikAraci trafik;
+
     void Awake()
     {
+        trafik = gameObject.AddComponent<BenzinIstasyonu.TrafikAraci>();
         var rb = GetComponent<Rigidbody>();
         rb.isKinematic = true;
         rb.useGravity = false;
@@ -41,17 +45,18 @@ public class OtoAraba : MonoBehaviour
         {
             Vector3 hedef = yol[i].position;
             hedef.y = transform.position.y;
+            float h = i == 0 || i == yol.Length - 1 ? yolHizi : hiz; // ilk ve son parça büyük yol
 
             while (Vector3.Distance(transform.position, hedef) > 0.3f)
             {
-                if (i <= bekleIndex && SiradaOnuDolu()) { yield return null; continue; }
+                if (trafik.OnuKapali()) { yield return null; continue; }
 
                 Vector3 yon = hedef - transform.position;
                 Quaternion bakis = Quaternion.LookRotation(yon);
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation, bakis, donusHizi * Time.deltaTime);
                 transform.position = Vector3.MoveTowards(
-                    transform.position, hedef, hiz * Time.deltaTime);
+                    transform.position, hedef, h * Time.deltaTime);
                 yield return null;
             }
 
@@ -81,17 +86,5 @@ public class OtoAraba : MonoBehaviour
         }
 
         Destroy(gameObject);
-    }
-
-    // girişte bekleyen arabanın arkasında dur
-    bool SiradaOnuDolu()
-    {
-        foreach (OtoAraba o in FindObjectsByType<OtoAraba>(FindObjectsSortMode.None))
-        {
-            if (o == this) continue;
-            Vector3 d = o.transform.position - transform.position;
-            if (d.magnitude < 6f && Vector3.Dot(transform.forward, d.normalized) > 0.95f) return true;
-        }
-        return false;
     }
 }

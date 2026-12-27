@@ -32,6 +32,7 @@ namespace BenzinIstasyonu
         [SerializeField] float speedBumpSpeed = 3f;
 
         int currentIndex;
+        TrafikAraci trafik;
         float waitTimer;
 
         // Arabanın o anki aktif hızı
@@ -64,6 +65,8 @@ namespace BenzinIstasyonu
             // Başlangıçta aktif hızı normal hıza eşitliyoruz
             currentActiveSpeed = speed;
 
+            trafik = gameObject.AddComponent<TrafikAraci>();
+
             // Fizik motoru arabayı itip düşürmesin; hareketi bu script yapıyor.
             if (TryGetComponent(out Rigidbody body)) body.isKinematic = true;
         }
@@ -77,6 +80,8 @@ namespace BenzinIstasyonu
                 waitTimer -= Time.deltaTime;
                 return;
             }
+
+            if (trafik.OnuKapali()) return;
 
             Waypoint waypoint = waypoints[currentIndex];
             if (waypoint.point == null) return;

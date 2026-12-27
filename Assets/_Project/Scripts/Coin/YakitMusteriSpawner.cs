@@ -31,9 +31,10 @@ namespace BenzinIstasyonu
 
         void Update()
         {
-            // gitmiş arabaların pompasını boşalt
+            // istasyondan çıkmış arabaların pompasını boşalt
             var bitti = new List<FuelStation>();
-            foreach (var kv in dolu) if (kv.Value == null) bitti.Add(kv.Key);
+            foreach (var kv in dolu) 
+                if (kv.Value == null || (kv.Value.GetComponent<YakitHedefi>().durdu && kv.Value.transform.position.x < seritBatiX + 1f)) bitti.Add(kv.Key);
             foreach (var p in bitti) dolu.Remove(p);
 
             // dolumu biten araba, şeritte önünde (batısında) duran araba varsa dış şeritten yanından geçer
@@ -42,7 +43,7 @@ namespace BenzinIstasyonu
                 var car = kv.Value;
                 if (car == null) continue;
                 var h = car.GetComponent<YakitHedefi>();
-                if (!h.durdu && !car.enabled && !h.yolBekle) h.durdu = true; // pompaya vardı, dolum başladı
+                if (!h.durdu && !car.enabled) h.durdu = true; // pompaya vardı, dolum başladı
                 if (!h.durdu || !car.enabled || h.dolasiyor) continue;
 
                 foreach (var diger in dolu)
@@ -59,18 +60,8 @@ namespace BenzinIstasyonu
                 }
             }
 
-            // arabalar önündekine çok yaklaşmasın
-            foreach (var kv in dolu)
-            {
-                var car = kv.Value;
-                if (car == null) continue;
-                var h = car.GetComponent<YakitHedefi>();
-                if (h.yolBekle) { if (!OnuKapali(car)) { car.enabled = true; h.yolBekle = false; } }
-                else if (car.enabled && OnuKapali(car)) { car.enabled = false; h.yolBekle = true; }
-            }
-
             timer -= Time.deltaTime * DayEvents.SpawnSpeed; // yoğun saatte daha sık
-            if (timer > 0f) return;
+            if (timer > 0f || !TrafikAraci.YerBos(giris[0].position)) return;
 
             FuelStation hedef = BosPompa();
             if (hedef == null) return;
@@ -89,20 +80,6 @@ namespace BenzinIstasyonu
             foreach (var p in pompalar)
                 if (p != null && p.gameObject.activeInHierarchy && !dolu.ContainsKey(p)) adaylar.Add(p);
             return adaylar.Count == 0 ? null : adaylar[Random.Range(0, adaylar.Count)];
-        }
-
-        bool OnuKapali(CarPathFollower car)
-        {
-            foreach (var o in dolu.Values)
-            {
-                if (o == null || o == car) continue;
-                Vector3 d = o.transform.position - car.transform.position;
-                d.y = 0f;
-                // arabanın kendi genişliğindeki yolun önü; yan şeritteki araba engel sayılmaz
-                float ileri = Vector3.Dot(car.transform.forward, d), yan = Vector3.Dot(car.transform.right, d);
-                if (ileri > 0f && ileri < 5.5f && Mathf.Abs(yan) < 1.8f) return true;
-            }
-            return false;
         }
 
         static bool AyniSerit(FuelStation a, FuelStation b) => Mathf.Abs(a.transform.position.z - b.transform.position.z) < 1f;
@@ -159,6 +136,6 @@ namespace BenzinIstasyonu
     public class YakitHedefi : MonoBehaviour
     {
         public FuelStation hedef;
-        [HideInInspector] public bool durdu, dolasiyor, yolBekle;
+        [HideInInspector] public bool durdu, dolasiyor;
     }
 }
