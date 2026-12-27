@@ -17,7 +17,7 @@ namespace BenzinIstasyonu
         Tur tur;
         float sabir;
         FuelStation istasyon;
-        Sprite kizgin;
+        MusteriRozetleri rozetler;
         SpriteRenderer rozet;
 
         public int CoinCarpani => tur == Tur.Vip ? 3 : tur == Tur.Aceleci ? 2 : 1;
@@ -29,7 +29,7 @@ namespace BenzinIstasyonu
             m.tur = zar < VipSansi ? Tur.Vip : zar < VipSansi + AceleciSansi ? Tur.Aceleci : Tur.Normal;
             m.sabir = m.tur == Tur.Aceleci ? 20f : 60f;
             m.istasyon = istasyon;
-            m.kizgin = rozetler.kizgin;
+            m.rozetler = rozetler;
             if (m.tur == Tur.Normal) return;
             m.RozetKoy(m.tur == Tur.Vip ? rozetler.vip : rozetler.aceleci);
             if (m.tur == Tur.Vip) araba.GetComponent<AracRengi>().Boya(AltinBoya);
@@ -43,6 +43,8 @@ namespace BenzinIstasyonu
                 rozet.transform.SetParent(transform, false);
                 rozet.transform.localPosition = Vector3.up * RozetYuksekligi;
                 rozet.gameObject.AddComponent<Billboard>();
+                rozet.sharedMaterial = rozetler.malzeme;
+                rozet.sortingOrder = 110; // araba ikonunun önünde
             }
             rozet.sprite = sprite;
         }
@@ -56,7 +58,7 @@ namespace BenzinIstasyonu
                 rozet.transform.localScale = Vector3.one * (1f + 0.2f * Mathf.Abs(Mathf.Sin(Time.time * 8f)));
             if (sabir > 0f) return;
 
-            RozetKoy(kizgin);
+            RozetKoy(rozetler.kizgin);
             istasyon.MusteriyiGonder();
             Olaylar.Bildir(Olay.MusteriKizdi);
             enabled = false;
@@ -67,5 +69,7 @@ namespace BenzinIstasyonu
     public class MusteriRozetleri
     {
         public Sprite vip, aceleci, kizgin;
+        [Tooltip("Çatının altında kalsa da görünsün diye her şeyin üstüne çizen malzeme")]
+        public Material malzeme;
     }
 }
