@@ -60,6 +60,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffSize
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffColor.a
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffColor.b
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffColor.g
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffColor.r
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffLifetime
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4359559653482384883, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
+      propertyPath: puffsPerSecond
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 4485099863708357545, guid: c4cad50aa03bbca42938fe318344950b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 

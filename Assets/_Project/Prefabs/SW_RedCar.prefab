@@ -449,10 +449,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BenzinIstasyonu.CarExhaust
   smokePrefab: {fileID: 4121091811527957601, guid: ddf4ea2625767fd4bb4153e7e4009ad5, type: 3}
   exhaustOffset: {x: 0.45, y: 0.3, z: -2.3}
-  puffsPerSecond: 20
-  puffSize: 0.4
-  puffLifetime: 0.8
-  puffColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.7}
+  puffsPerSecond: 12
+  puffSize: 0.22
+  puffLifetime: 0.7
+  puffColor: {r: 0.45, g: 0.45, b: 0.48, a: 0.4}
 --- !u!114 &3057929587246832891
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -466,6 +466,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BenzinIstasyonu.AracRengi
   govde: {fileID: 308445736887444310}
+--- !u!114 &7213948560174839526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2656348664827748215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fa95d2c71e64b08a4c6e8d20b91f75a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BenzinIstasyonu.CarHorn
+  lookAhead: 9
+  halfWidth: 1.3
+  slowSpeed: 2.5
+  braking: 30
+  acceleration: 8
+  hornSound: {fileID: 8300000, guid: 4c33b7ae1308b4d42a69eaaa44dc790c, type: 3}
+  output: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
+  volume: 0.6
+  hornCooldown: 1.5
 --- !u!1 &3855534742969927150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1533,24 +1554,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7344874181333496817, guid: ab4ea67cd9337c341af0bd7182c60f92, type: 3}
   m_PrefabInstance: {fileID: 9084654233854507709}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7213948560174839526
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2656348664827748215}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3fa95d2c71e64b08a4c6e8d20b91f75a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BenzinIstasyonu.CarHorn
-  lookAhead: 9
-  halfWidth: 1.3
-  slowSpeed: 2.5
-  braking: 30
-  acceleration: 8
-  hornSound: {fileID: 8300000, guid: 4c33b7ae1308b4d42a69eaaa44dc790c, type: 3}
-  output: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
-  volume: 0.6
-  hornCooldown: 1.5

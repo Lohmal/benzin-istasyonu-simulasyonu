@@ -115,6 +115,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OtoAraba
   yol: []
+  yol2: []
   hiz: 6
   donusHizi: 240
   kapiOnuIndex: 2
@@ -136,7 +137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BenzinIstasyonu.CarExhaust
   smokePrefab: {fileID: 4121091811527957601, guid: ddf4ea2625767fd4bb4153e7e4009ad5, type: 3}
   exhaustOffset: {x: 0.45, y: 0.35, z: -1.99}
-  puffsPerSecond: 20
-  puffSize: 0.4
-  puffLifetime: 0.8
-  puffColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.7}
+  puffsPerSecond: 12
+  puffSize: 0.22
+  puffLifetime: 0.7
+  puffColor: {r: 0.45, g: 0.45, b: 0.48, a: 0.4}
