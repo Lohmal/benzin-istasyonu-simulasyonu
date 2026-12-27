@@ -217,5 +217,5 @@ MonoBehaviour:
   acceleration: 8
   hornSound: {fileID: 8300000, guid: 4c33b7ae1308b4d42a69eaaa44dc790c, type: 3}
   output: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
-  volume: 0.6
+  volume: 0.2530839
   hornCooldown: 1.5

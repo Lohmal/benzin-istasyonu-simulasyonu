@@ -8,6 +8,7 @@ public class ArabaOnGuvenlik : MonoBehaviour
     [Header("Korna")]
     public AudioClip kornaSesi;
     public AudioMixerGroup sesCikisi;    // SFX grubu (boş da kalabilir)
+    public float sesSeviyesi = 0.25f;    // korna kaydı çok yüksek
     public float kornaAraligi = 1.5f;    // üst üste çalmasın
 
     private AudioSource korna;
@@ -35,7 +36,7 @@ public class ArabaOnGuvenlik : MonoBehaviour
         // Araba "önümdesin" diyor, ama en fazla 1.5 sn'de bir
         if (kornaSesi != null && Time.time - sonKornaZamani > kornaAraligi)
         {
-            korna.PlayOneShot(kornaSesi);
+            korna.PlayOneShot(kornaSesi, sesSeviyesi);
             sonKornaZamani = Time.time;
         }
     }

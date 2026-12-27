@@ -3623,18 +3623,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.45103565
   m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 13
+  MaxDistance: 38
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -3667,7 +3667,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3770,18 +3770,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.25633314
   m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 13
+  MaxDistance: 38
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -3814,7 +3814,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -12976,8 +12976,8 @@ MonoBehaviour:
   coinClip: {fileID: 8300000, guid: 6316a16604a8c7142883e9df87990514, type: 3}
   buyClip: {fileID: 8300000, guid: cef8aa2d711458a43a8f42854cabcffc, type: 3}
   ambientClip: {fileID: 8300000, guid: 457f0cd912026dc4c980cf9a72696713, type: 3}
-  sfxVolume: 0.6
-  ambientVolume: 0.15
+  sfxVolume: 0.65
+  ambientVolume: 0.3
   musicGroup: {fileID: -5145220406237971813, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
   sfxGroup: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
   player: {fileID: 547137889}
@@ -32834,18 +32834,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.25633314
   m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 13
+  MaxDistance: 38
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -32878,7 +32878,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -37692,18 +37692,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.33814263
   m_Pitch: 1
   Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 13
+  MaxDistance: 38
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -37736,7 +37736,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -44284,9 +44284,17 @@ PrefabInstance:
     m_TransformParent: {fileID: 636715836}
     m_Modifications:
     - target: {fileID: 2977861265500144517, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
+      propertyPath: m_Volume
+      value: 0.31782958
+      objectReference: {fileID: 0}
+    - target: {fileID: 2977861265500144517, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 
       objectReference: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
+    - target: {fileID: 3609599803733990608, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
+      propertyPath: m_Volume
+      value: 0.6681549
+      objectReference: {fileID: 0}
     - target: {fileID: 3609599803733990608, guid: f537929ef90b00943a67063ffd1fb657, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 
@@ -45118,9 +45126,33 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1148227511}
     - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 9c97d0ee0803dfc43a0551c8df3dc266, type: 3}
+    - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
+      propertyPath: MaxDistance
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
+      propertyPath: MinDistance
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
+      propertyPath: rolloffMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
+      propertyPath: DopplerLevel
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 
       objectReference: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
+    - target: {fileID: 6110309994673062431, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6483379398143290823, guid: 941088c30a119e940a71c663a83df1ac, type: 3}
       propertyPath: m_Name
       value: Zone_Market
@@ -45601,13 +45633,53 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 4629989230760298305, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: MaxDistance
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 4629989230760298305, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: MinDistance
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 4629989230760298305, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: rolloffMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4629989230760298305, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: DopplerLevel
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4629989230760298305, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 
       objectReference: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
+    - target: {fileID: 4629989230760298305, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7531925938360059333, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: MaxDistance
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 7531925938360059333, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: MinDistance
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 7531925938360059333, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: rolloffMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7531925938360059333, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: DopplerLevel
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7531925938360059333, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 
       objectReference: {fileID: 9209165904488345529, guid: e658596bbfba5d241afa811f1fc2182b, type: 2}
+    - target: {fileID: 7531925938360059333, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8482197825369804649, guid: 8fd7a74dbdfe24c4fa0d1e261d22c79b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -28
