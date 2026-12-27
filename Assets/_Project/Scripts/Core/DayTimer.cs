@@ -26,6 +26,9 @@ namespace BenzinIstasyonu
         int lastCoins;
         bool over;
 
+        /// <summary>Günün ne kadarı geçti (0-1).</summary>
+        public float Ilerleme => 1f - timeLeft / dayLength;
+
         void Start()
         {
             int gun = PlayerPrefs.GetInt(DayKey, 1);
