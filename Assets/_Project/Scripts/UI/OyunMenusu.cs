@@ -190,12 +190,24 @@ namespace BenzinIstasyonu
 #endif
         }
 
-        // ses ve grafik ayarı kayıt değil, kalsın
+        // Unity'nin ekran seçimini sakladığı anahtarlar; "Default" olanlar eksikse seçimi yok sayıp tam ekran açıyor
+        static readonly string[] EkranAnahtarlari =
+        {
+            "Screenmanager Fullscreen mode", "Screenmanager Resolution Width", "Screenmanager Resolution Height",
+            "Screenmanager Resolution Window Width", "Screenmanager Resolution Window Height", "Screenmanager Resolution Use Native",
+            "Screenmanager Fullscreen mode Default", "Screenmanager Resolution Width Default",
+            "Screenmanager Resolution Height Default", "Screenmanager Resolution Use Native Default"
+        };
+
+        // ses, grafik ve ekran ayarı kayıt değil, kalsın
         static void KaydiSil()
         {
+            int[] ekran = System.Array.ConvertAll(EkranAnahtarlari, a => PlayerPrefs.GetInt(a, -1));
             float muzik = PlayerPrefs.GetFloat("music", 0.8f), efekt = PlayerPrefs.GetFloat("sfx", 0.8f), ortam = PlayerPrefs.GetFloat("ambient", 0.8f);
             int grafik = PlayerPrefs.GetInt("grafik", 1);
             PlayerPrefs.DeleteAll();
+            for (int i = 0; i < ekran.Length; i++)
+                if (ekran[i] >= 0) PlayerPrefs.SetInt(EkranAnahtarlari[i], ekran[i]);
             PlayerPrefs.SetInt("grafik", grafik);
             PlayerPrefs.SetFloat("music", muzik);
             PlayerPrefs.SetFloat("sfx", efekt);

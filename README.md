@@ -30,7 +30,7 @@ Low-poly bir işletme oyunu. Küçük bir benzin istasyonuyla başlıyorsun; ara
 | **F** | sopayı salla, hırsıza vur |
 | **G** | koliyi önüne bırak |
 | **Tab** | geliştirme ağacı |
-| **Esc** | duraklat, ayarlar (ses ve grafik) |
+| **Esc** | duraklat, ayarlar (ses, grafik, tam ekran/pencere ve çözünürlük) |
 
 ## Oyunda neler var?
 
