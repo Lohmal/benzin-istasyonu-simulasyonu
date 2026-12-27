@@ -29,7 +29,7 @@ Low-poly bir işletme oyunu. Küçük bir benzin istasyonuyla başlıyorsun; ara
 | **E** | koli al, benzin doldur, müşteriye bak, kepengi aç, hırsıza vur |
 | **G** | koliyi önüne bırak |
 | **Tab** | geliştirme ağacı |
-| **Esc** | duraklat, ayarlar |
+| **Esc** | duraklat, ayarlar (ses ve grafik) |
 
 ## Oyunda neler var?
 
