@@ -60,6 +60,16 @@ namespace BenzinIstasyonu
                 }
             }
 
+            // çıkan arabalar önündekine çok yaklaşmasın (çıkış köşesinde üst üste binmesinler)
+            foreach (var kv in dolu)
+            {
+                var car = kv.Value;
+                if (car == null) continue;
+                var h = car.GetComponent<YakitHedefi>();
+                if (h.yolBekle) { if (!OnuKapali(car)) { car.enabled = true; h.yolBekle = false; } }
+                else if (h.durdu && car.enabled && OnuKapali(car)) { car.enabled = false; h.yolBekle = true; }
+            }
+
             timer -= Time.deltaTime * DayEvents.SpawnSpeed; // yoğun saatte daha sık
             if (timer > 0f) return;
 
@@ -86,6 +96,18 @@ namespace BenzinIstasyonu
                 if (!arkasiDolu) adaylar.Add(p);
             }
             return adaylar.Count == 0 ? null : adaylar[Random.Range(0, adaylar.Count)];
+        }
+
+        bool OnuKapali(CarPathFollower car)
+        {
+            foreach (var o in dolu.Values)
+            {
+                if (o == null || o == car) continue;
+                Vector3 d = o.transform.position - car.transform.position;
+                d.y = 0f;
+                if (d.sqrMagnitude < 4.5f * 4.5f && Vector3.Dot(car.transform.forward, d.normalized) > 0.5f) return true;
+            }
+            return false;
         }
 
         static bool AyniSerit(FuelStation a, FuelStation b) => Mathf.Abs(a.transform.position.z - b.transform.position.z) < 1f;
@@ -129,6 +151,6 @@ namespace BenzinIstasyonu
     public class YakitHedefi : MonoBehaviour
     {
         public FuelStation hedef;
-        [HideInInspector] public bool durdu, dolasiyor;
+        [HideInInspector] public bool durdu, dolasiyor, yolBekle;
     }
 }
