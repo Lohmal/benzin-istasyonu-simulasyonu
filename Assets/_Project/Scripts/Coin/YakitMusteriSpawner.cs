@@ -24,6 +24,7 @@ namespace BenzinIstasyonu
         [SerializeField] float seritDoguX = 10f, seritBatiX = -27f;
 
         [SerializeField] float delay = 3f;
+        [SerializeField] MusteriRozetleri rozetler;
 
         readonly Dictionary<FuelStation, CarPathFollower> dolu = new Dictionary<FuelStation, CarPathFollower>();
         readonly List<Transform> geciciNoktalar = new List<Transform>();
@@ -60,7 +61,7 @@ namespace BenzinIstasyonu
                 }
             }
 
-            timer -= Time.deltaTime * DayEvents.SpawnSpeed; // yoğun saatte daha sık
+            timer -= Time.deltaTime * DayEvents.SpawnSpeed * Memnuniyet.MusteriCarpani; // yoğun saatte daha sık
             if (timer > 0f || !TrafikAraci.YerBos(giris[0].position)) return;
 
             FuelStation hedef = BosPompa();
@@ -69,6 +70,7 @@ namespace BenzinIstasyonu
 
             GameObject araba = Instantiate(carPrefab, giris[0].position, giris[0].rotation, transform);
             araba.AddComponent<YakitHedefi>().hedef = hedef;
+            OzelMusteri.Ekle(araba, hedef, rozetler);
             var follower = araba.GetComponent<CarPathFollower>();
             follower.SetWaypoints(Rota(hedef));
             dolu[hedef] = follower;

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem; // Yeni Unity Input System paketini kullanıyoruz
 
 namespace BenzinIstasyonu
@@ -28,6 +28,12 @@ namespace BenzinIstasyonu
         [Tooltip("Satın alınınca açılan çalışan; aktifken istasyonu oyuncunun yerine o çalıştırır")]
         [SerializeField] GameObject worker;
 
+        [Header("Tür (benzin ya da şarj)")]
+        [SerializeField] string eylem = "Doldur";
+        [SerializeField] string eylemSuruyor = "Doluyor";
+        [SerializeField] Olay bitinceOlay = Olay.BenzinDoldu;
+        [SerializeField] int coinCarpani = 1;
+
         [Header("UI Bildirim Adı")]
         [Tooltip("Sol bildirim listesinde görünecek isim (Örn: Benzin Pompası 1'de coin oluştu)")]
         [SerializeField] private string alertLocationName = "Benzin Pompası 1'de coin oluştu";
@@ -43,11 +49,18 @@ namespace BenzinIstasyonu
         private MonoBehaviour carFollower;          // Arabanın yol takip script'i
         private Transform playerTransform;          // Oyuncunun Transform referansı
 
-        // UI Görselleri İçin Doku
-        private Texture2D fillTexture;
-
         /// <summary>Alanda benzin bekleyen bir araba var mı? (Dolum başlamadıysa ve bu araba için işlem bitmediyse)</summary>
         public bool IsCarWaiting => isCarInZone && !isFueling && !isFueled && !isFinishedForThisCar;
+
+        /// <summary>Bu araba şu an hizmet bekliyor mu? (sabır sayacı için)</summary>
+        public bool Bekliyor(GameObject araba) => IsCarWaiting && carFollower != null && carFollower.gameObject == araba;
+
+        /// <summary>Sabrı biten müşteri dolum yapmadan gider.</summary>
+        public void MusteriyiGonder()
+        {
+            isFinishedForThisCar = true;
+            carFollower.enabled = true;
+        }
 
         /// <summary>Oyuncunun 'E' ile etkileşime girebileceği mesafe.</summary>
         public float InteractionDistance => interactionDistance;
@@ -63,19 +76,6 @@ namespace BenzinIstasyonu
             {
                 playerTransform = playerObj.transform;
             }
-
-            // Dolum barı için kullanılacak renk dokularını hazırla
-            MakeTextures();
-        }
-
-        /// <summary>
-        /// OnGUI üzerinden çizilecek dolum barı için 1x1 piksellik dinamik renk dokusu oluşturur.
-        /// </summary>
-        private void MakeTextures()
-        {
-            fillTexture = new Texture2D(1, 1);
-            fillTexture.SetPixel(0, 0, new Color(0.95f, 0.5f, 0.1f, 0.9f)); // Turuncu dolum rengi
-            fillTexture.Apply();
         }
 
         /// <summary>
@@ -161,63 +161,14 @@ namespace BenzinIstasyonu
             }
         }
 
-        /// <summary>
-        /// Dünya uzayındaki benzinlik simgesini ve [E] ipucunu ekrana (GUI) çizer.
-        /// </summary>
+        /// <summary>Dolum çubuğu ve [E] ipucu.</summary>
         private void OnGUI()
         {
             if (isFinishedForThisCar || !isCarInZone) return;
-
-            // Oyuncu yakında mı kontrol et
-            bool isPlayerNearby = false;
-            if (playerTransform != null)
-            {
-                float distance = Vector3.Distance(transform.position, playerTransform.position);
-                if (distance <= interactionDistance) isPlayerNearby = true;
-            }
-
-            // Oyuncu uzaktaysa ve dolum yapılmıyorsa arayüzü çizme
-            if (!isPlayerNearby && !isFueling) return;
-
-            // Arabanın 4.5 metre yukarısını ekran koordinatlarına çevir
-            Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 4.5f);
-            if (screenPos.z <= 0) return; // Kamera arkasında kalıyorsa çizme
-
-            // UI Simge boyutları (26x26 piksel - Minimalist)
-            float size = 26f;
-            float x = screenPos.x - (size / 2f);
-            float y = Screen.height - screenPos.y - (size / 2f);
-
-            // Dolum esnasında aşağıdan yukarıya doğru dolan turuncu bar çizimi
-            if (isFueling)
-            {
-                float fillPct = Mathf.Clamp01(timer / serveDuration);
-                GUI.color = new Color(0.98f, 0.5f, 0.05f);
-                GUI.DrawTexture(new Rect(x - 2, y + (size * (1f - fillPct)), size + 4, size * fillPct), fillTexture);
-            }
-
-            // Benzin İkonu Metni
-            GUI.color = Color.white;
-            GUIStyle iconStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 14,
-                fontStyle = FontStyle.Bold
-            };
-            GUI.Label(new Rect(x, y, size, size), "⛽", iconStyle);
-
-            // Dolum yapılmıyorken altında beliren [E] Doldur İpucu
-            if (!isFueling)
-            {
-                GUIStyle textStyle = new GUIStyle(GUI.skin.label)
-                {
-                    alignment = TextAnchor.MiddleCenter,
-                    fontSize = 10,
-                    fontStyle = FontStyle.Bold
-                };
-                textStyle.normal.textColor = Color.white;
-                GUI.Label(new Rect(x - 25, y + size + 2, size + 50, 16), "[E] Doldur", textStyle);
-            }
+            Vector3 yer = transform.position + Vector3.up * 4f;
+            if (isFueling) InteractHint.DrawProgress(yer, timer / serveDuration, eylemSuruyor);
+            else if (playerTransform != null && Vector3.Distance(transform.position, playerTransform.position) <= interactionDistance)
+                InteractHint.Draw(yer, "[E] " + eylem);
         }
 
         /// <summary>
@@ -250,6 +201,8 @@ namespace BenzinIstasyonu
             isFinishedForThisCar = true; // Bu araba için işlem tamamlandı
 
             Debug.Log("✅ Benzin DOLDU! Coin düşürülüyor...");
+
+            Olaylar.Bildir(bitinceOlay);
 
             // Coin doğurma işlemini çağır
             SpawnCoin();
@@ -284,11 +237,13 @@ namespace BenzinIstasyonu
         }
 
 
-        // zam günü ya da VIP araç: coin değeri katlanır
-        private static void ApplyDayEvent(GameObject coin)
+        // zam günü, VIP ya da aceleci müşteri: coin değeri katlanır
+        private void ApplyDayEvent(GameObject coin)
         {
             CoinPickup pickup = coin.GetComponent<CoinPickup>();
-            if (pickup != null) pickup.Value *= DayEvents.TakeFuelMultiplier();
+            if (pickup == null) return;
+            pickup.Value *= coinCarpani * DayEvents.TakeFuelMultiplier();
+            if (carFollower != null && carFollower.TryGetComponent(out OzelMusteri musteri)) pickup.Value *= musteri.CoinCarpani;
         }
 
         /// <summary>

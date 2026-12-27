@@ -12,6 +12,7 @@ namespace BenzinIstasyonu
         const float YariBoy = 2.3f, YariEn = 0.95f; // arabaların yaklaşık ölçüsü
         const float TakipBoslugu = 1.2f;
         const float YolKenariZ = -21.5f; // ana yol bunun güneyinde, doğu-batı uzanır
+        const float BeklemeZ = -19.6f;   // yol verirken burnu yola taşmadan burada durur; taşarsa iki araba birbirini kilitler
 
         static readonly List<TrafikAraci> hepsi = new List<TrafikAraci>();
 
@@ -29,14 +30,16 @@ namespace BenzinIstasyonu
         {
             // istasyondan ana yola çıkan araba, yoldaki arabalara yol verir
             float z = transform.position.z;
-            bool yolaCikiyor = transform.forward.z < -0.9f && z > YolKenariZ && z < YolKenariZ + 1.5f;
+            bool yolaCikiyor = transform.forward.z < -0.9f && z > BeklemeZ && z < BeklemeZ + 1.5f;
 
             foreach (TrafikAraci o in hepsi)
             {
                 if (o == this) continue;
                 Vector3 d = o.transform.position - transform.position;
-                if (yolaCikiyor && o.transform.position.z < YolKenariZ)
+                if (yolaCikiyor && o.transform.position.z < BeklemeZ)
                 {
+                    // yandaki çıkıştan şu an yola giren varsa önce o geçsin
+                    if (Mathf.Abs(o.transform.forward.x) < 0.5f && Mathf.Abs(d.x) < 10f) return true;
                     float kalan = -d.x * Mathf.Sign(o.transform.forward.x); // karşıma gelmesine kaç metre var
                     if (kalan > -6f && kalan < 18f) return true;
                 }
