@@ -81,7 +81,20 @@ public class BoxCarrier : MonoBehaviour
     {
         nearby.RemoveAll(b => b == null);
         if (carried.Count >= Kapasite) return null;
-        return nearby.Find(b => b.CanBePickedUp());
+        return nearby.Find(b => b.CanBePickedUp() && !WallBetween(b));
+    }
+
+    // alma alanı duvarın arkasına da taşıyor, arada duvar varsa kutu alınmasın
+    private bool WallBetween(ProductBox box)
+    {
+        Vector3 from = transform.position + Vector3.up * 0.8f;
+        Vector3 way = box.transform.position - from;
+        foreach (RaycastHit hit in Physics.RaycastAll(from, way, way.magnitude, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform.IsChildOf(transform)) continue;
+            if (hit.collider.GetComponentInParent<ProductBox>() == null) return true;
+        }
+        return false;
     }
 
     // bir kutunun alma alanına girince onu aklımda tutuyorum
