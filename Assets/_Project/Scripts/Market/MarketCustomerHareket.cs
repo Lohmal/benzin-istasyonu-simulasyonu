@@ -31,7 +31,7 @@ namespace Market
         [SerializeField] OdemeAlani odemeAlani;
         [Tooltip("Ürünün kasa üzerinde görüneceği nokta")]
         [SerializeField] Transform kasaUrunNoktasi;
-        [Tooltip("Ürün kasaya konduğunda çalınacak ses")]
+        [Tooltip("Ürünler okutulurken çalan ses")]
         [SerializeField] AudioSource kasaUrunSesi;
 
         [Tooltip("Kasa doluyken arkadaki müşterinin duracağı yer, öndekine göre")]
@@ -44,10 +44,6 @@ namespace Market
         [Header("Görünüm")]
         [Tooltip("Karakterin Visual objesi (gidince gizlenir)")]
         [SerializeField] GameObject visual;
-        [Tooltip("Başının üstündeki ilerleme çubuğu (opsiyonel)")]
-        [SerializeField] BenzinIstasyonu.WorldProgressBar progressBar;
-        [Tooltip("Başının üstündeki \"Tıkla\" ipucu (opsiyonel)")]
-        [SerializeField] GameObject hint;
         [Tooltip("Raf boşsa başının üstünde çıkan kızgın yüz")]
         [SerializeField] GameObject kizginIkon;
 
@@ -62,6 +58,8 @@ namespace Market
         int hedefIndex;
         float bekleSayaci;
         float uzaktaSayaci;
+        bool ipucu;
+        float ilerleme = -1f;     // -1: servis yok
         Collider body;
         Transform rafYuzu;        // alışveriş yapacağım raf yüzü
         Vector3 rafNoktasi;
@@ -102,8 +100,6 @@ namespace Market
             agent.speed = walkSpeed;
             agent.angularSpeed = turnSpeed;
             agent.updateRotation = false;
-            ShowProgress(false);
-            ShowHint(false);
             if (kizginIkon != null) kizginIkon.SetActive(false);
         }
 
@@ -129,11 +125,7 @@ namespace Market
                         }
 
                         if (hedefIndex == path.Length - 1 && rafUrunu != null && kasadakiUrun == null)
-                        {
                             kasadakiUrun = rafUrunu.KasadaUrunGoster(alinanUrun, kasaUrunNoktasi);
-                            if (kasadakiUrun != null && kasaUrunSesi != null)
-                                kasaUrunSesi.Play();
-                        }
 
                         if (path[hedefIndex].varincaYanipSondur && odemeAlani != null)
                             odemeAlani.YanipSonmeyiBaslat();
@@ -204,14 +196,17 @@ namespace Market
         {
             if (!IsWaiting) return;
             durum = Durum.Serviste;
-            ShowHint(false);
-            ShowProgress(true);
-            if (progressBar != null) progressBar.SetProgress(0f);
+            ipucu = false;
+            ilerleme = 0f;
         }
 
-        public void SetServiceProgress(float t)
+        public void SetServiceProgress(float t) => ilerleme = t;
+
+        // kasada biri yokken susar, dönünce kaldığı yerden sürer
+        public void OkutmaSesi(bool cal)
         {
-            if (progressBar != null) progressBar.SetProgress(t);
+            if (kasaUrunSesi == null || kasaUrunSesi.isPlaying == cal) return;
+            if (cal) kasaUrunSesi.Play(); else kasaUrunSesi.Pause();
         }
 
         public void FinishService()
@@ -223,16 +218,20 @@ namespace Market
                 Destroy(kasadakiUrun);
                 kasadakiUrun = null;
             }
-            ShowProgress(false);
+            ilerleme = -1f;
             if (odemeAlani != null) odemeAlani.YanipSonmeyiDurdur();
             durum = Durum.Cikiyor;
             hedefGonderildi = false;
             yolHatasiBildirildi = false;
         }
 
-        public void ShowHint(bool on)
+        public void ShowHint(bool on) => ipucu = on;
+
+        void OnGUI()
         {
-            if (hint != null && hint.activeSelf != on) hint.SetActive(on);
+            Vector3 bas = transform.position + Vector3.up * 2.4f;
+            if (ipucu) InteractHint.Draw(bas, "[E] Ürünü okut");
+            else if (ilerleme >= 0f) InteractHint.DrawProgress(bas, ilerleme, "Okutuluyor");
         }
 
         // ---- İç işler ----
@@ -320,15 +319,9 @@ namespace Market
             body.enabled = on;   // görünmezken kapıyı açmasın
             if (!on)
             {
-                ShowProgress(false);
-                ShowHint(false);
+                ilerleme = -1f;
+                ipucu = false;
             }
-        }
-
-        void ShowProgress(bool on)
-        {
-            if (progressBar != null && progressBar.gameObject.activeSelf != on)
-                progressBar.gameObject.SetActive(on);
         }
 
         bool MoveTo(Vector3 target)

@@ -56,6 +56,7 @@ namespace Market
 
             if (!serving) return;
 
+            customer.OkutmaSesi(PlayerHere);
             // Oyuncu bu kasanın alanından ayrılırsa bar durur, dönünce devam eder
             if (PlayerHere)
             {

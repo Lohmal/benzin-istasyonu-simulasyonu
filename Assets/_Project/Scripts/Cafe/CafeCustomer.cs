@@ -40,12 +40,6 @@ namespace BenzinIstasyonu
         [Tooltip("Müşterinin görünen kısmı (gidince gizlenir)")]
         [SerializeField] GameObject visual;
 
-        [Tooltip("Başının üstündeki ilerleme çubuğu")]
-        [SerializeField] WorldProgressBar progressBar;
-
-        [Tooltip("Başının üstündeki \"Tıkla\" ipucu")]
-        [SerializeField] GameObject hint;
-
         public State Current { get; private set; }
 
         /// <summary>Kasanın önünde servis bekliyor mu?</summary>
@@ -58,6 +52,8 @@ namespace BenzinIstasyonu
         Collider body;
         int targetIndex;
         float awayTimer;
+        bool ipucu;
+        float ilerleme = -1f; // -1: servis yok
 
         void Awake()
         {
@@ -65,8 +61,6 @@ namespace BenzinIstasyonu
             rb.isKinematic = true;   // hareketi bu script yapar; fizik itip düşürmesin
             rb.useGravity = false;
             body = GetComponent<Collider>();
-            ShowProgress(false);
-            ShowHint(false);
         }
 
         void Start()
@@ -123,29 +117,29 @@ namespace BenzinIstasyonu
         {
             if (!IsWaiting) return;
             Current = State.BeingServed;
-            ShowHint(false);
-            ShowProgress(true);
-            progressBar.SetProgress(0f);
+            ipucu = false;
+            ilerleme = 0f;
         }
 
         /// <summary>Siparişin ne kadarının hazır olduğu (0-1).</summary>
-        public void SetServiceProgress(float t)
-        {
-            if (progressBar != null) progressBar.SetProgress(t);
-        }
+        public void SetServiceProgress(float t) => ilerleme = t;
 
         /// <summary>Sipariş bitti: müşteri geldiği yoldan çıkar.</summary>
         public void FinishService()
         {
             queue.Remove(this);
-            ShowProgress(false);
+            ilerleme = -1f;
             Current = State.WalkingOut;
             targetIndex = path.Length - 2;
         }
 
-        public void ShowHint(bool on)
+        public void ShowHint(bool on) => ipucu = on;
+
+        void OnGUI()
         {
-            if (hint != null && hint.activeSelf != on) hint.SetActive(on);
+            Vector3 bas = transform.position + Vector3.up * 2.4f;
+            if (ipucu) InteractHint.Draw(bas, "[E] Sipariş al");
+            else if (ilerleme >= 0f) InteractHint.DrawProgress(bas, ilerleme, "Hazırlanıyor");
         }
 
         void WalkIn()
@@ -186,14 +180,9 @@ namespace BenzinIstasyonu
             body.enabled = on;   // görünmezken kapıyı açmasın, kasada sayılmasın
             if (!on)
             {
-                ShowProgress(false);
-                ShowHint(false);
+                ilerleme = -1f;
+                ipucu = false;
             }
-        }
-
-        void ShowProgress(bool on)
-        {
-            if (progressBar != null && progressBar.gameObject.activeSelf != on) progressBar.gameObject.SetActive(on);
         }
     }
 }
