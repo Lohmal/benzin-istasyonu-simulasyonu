@@ -35,10 +35,17 @@ public class ArabaSpawner : MonoBehaviour
     public RuntimeAnimatorController arabaAnimController;
 
     private bool yeniArabaBekleniyor = false;
+    private GameObject sonAraba;
 
     void Start()
     {
         YeniArabaIste();
+    }
+
+    // son araba yıkamaya hiç varmadan yok olduysa sıra tıkanmasın
+    void Update()
+    {
+        if (sonAraba == null) YeniArabaIste();
     }
 
     public void YeniArabaIste()
@@ -66,6 +73,8 @@ public class ArabaSpawner : MonoBehaviour
             spawnNoktasi.position,
             spawnNoktasi.rotation
         );
+
+        sonAraba = yeniAraba;
 
         // Arabanin onune gorunmez guvenlik alani ekle
         GameObject guvenlikKupu = new GameObject("OnGuvenlikTrigger");
