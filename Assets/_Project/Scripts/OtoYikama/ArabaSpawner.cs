@@ -11,6 +11,10 @@ public class ArabaSpawner : MonoBehaviour
     public Transform spawnNoktasi;
     public Transform yikamaHedefi;
     public Transform cikisHedefi;
+    [Tooltip("Yoldan yıkamaya kadar ara noktalar")]
+    public Transform[] girisYolu;
+    [Tooltip("Yıkamadan sonra harita dışına kadar ara noktalar; ilkine varınca para düşer")]
+    public Transform[] cikisYolu;
 
     [Header("Yikama")]
     public YikamaKontrol yikamaKontrol;
@@ -32,6 +36,11 @@ public class ArabaSpawner : MonoBehaviour
 
     private bool yeniArabaBekleniyor = false;
 
+    void Start()
+    {
+        YeniArabaIste();
+    }
+
     public void YeniArabaIste()
     {
         if (!yeniArabaBekleniyor)
@@ -45,6 +54,7 @@ public class ArabaSpawner : MonoBehaviour
         yeniArabaBekleniyor = true;
 
         yield return new WaitForSeconds(yeniArabaBeklemeSuresi);
+        while (!BenzinIstasyonu.TrafikAraci.YerBos(spawnNoktasi.position)) yield return null;
 
         // 5 arabadan rastgele birini seç
         int rastgeleIndex = Random.Range(0, arabaPrefablar.Length);
@@ -101,6 +111,8 @@ public class ArabaSpawner : MonoBehaviour
         // Gerekli bilgileri yeni arabaya ver
         hareket.yikamaHedefi = yikamaHedefi;
         hareket.cikisHedefi = cikisHedefi;
+        hareket.girisYolu = girisYolu;
+        hareket.cikisYolu = cikisYolu;
         hareket.yikamaKontrol = yikamaKontrol;
 
         hareket.hiz = arabaHizi;

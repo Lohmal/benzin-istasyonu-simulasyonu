@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ArabaHareket : MonoBehaviour
@@ -9,26 +10,36 @@ public class ArabaHareket : MonoBehaviour
     [Header("Noktalar")]
     public Transform yikamaHedefi;
     public Transform cikisHedefi;
+    public Transform[] girisYolu;
+    public Transform[] cikisYolu;
 
     [Header("Yikama")]
     public YikamaKontrol yikamaKontrol;
 
     [Header("Ayarlar")]
     public float hiz = 2f;
+    public float yolHizi = 10f;     // yıkamanın dışındaki hız
     public float yikamaSuresi = 8f;
 
     [HideInInspector]
     public ArabaSpawner spawner;
 
-    private Transform aktifHedef;
+    private readonly List<Transform> rota = new List<Transform>();
+    private int sira;
+    private int yikamaSirasi;
     private bool hareketEdiyor = true;
-    private bool yikamaBasladi = false;
+    private BenzinIstasyonu.TrafikAraci trafik;
 
     private ArabaAnimator anim;
 
     void Start()
     {
-        aktifHedef = yikamaHedefi;
+        rota.AddRange(girisYolu);
+        yikamaSirasi = rota.Count;
+        rota.Add(yikamaHedefi);
+        rota.AddRange(cikisYolu);
+        rota.Add(cikisHedefi);
+        trafik = gameObject.AddComponent<BenzinIstasyonu.TrafikAraci>();
         anim = GetComponent<ArabaAnimator>();
 
         if (spawner == null)
@@ -44,13 +55,14 @@ public class ArabaHareket : MonoBehaviour
 
     void Update()
     {
-        if (!hareketEdiyor || aktifHedef == null)
+        if (!hareketEdiyor || trafik.OnuKapali())
             return;
 
         // Player arabanin onundeyse hareket etme
         if (onGuvenlik != null && onGuvenlik.playerOnde)
             return;
 
+        Transform aktifHedef = rota[sira];
         Vector3 hedefKonum = new Vector3(
             aktifHedef.position.x,
             transform.position.y,
@@ -73,36 +85,31 @@ public class ArabaHareket : MonoBehaviour
         transform.position = Vector3.MoveTowards(
             transform.position,
             hedefKonum,
-            hiz * Time.deltaTime
+            (sira == yikamaSirasi || sira == yikamaSirasi + 1 ? hiz : yolHizi) * Time.deltaTime
         );
 
         if (Vector3.Distance(transform.position, hedefKonum) < 0.05f)
         {
-            if (!yikamaBasladi && aktifHedef == yikamaHedefi)
+            if (sira == yikamaSirasi)
             {
                 StartCoroutine(YikamaBekle());
+                return;
             }
-            else if (aktifHedef == cikisHedefi)
+
+            // Araba yıkamadan çıkınca parayı göster, yeni arabayı çağır
+            if (sira == yikamaSirasi + 1 && spawner != null)
             {
-                hareketEdiyor = false;
-
-                if (spawner != null)
-                {
-                    // Araba çıkınca parayı göster
-                    spawner.CoinGoster();
-
-                    // Yeni araba döngüsünü başlat
-                    spawner.YeniArabaIste();
-                }
-
-                Destroy(gameObject);
+                spawner.CoinGoster();
+                spawner.YeniArabaIste();
             }
+
+            sira++;
+            if (sira >= rota.Count) Destroy(gameObject);
         }
     }
 
     IEnumerator YikamaBekle()
     {
-        yikamaBasladi = true;
         hareketEdiyor = false;
 
         if (yikamaKontrol != null)
@@ -132,7 +139,7 @@ public class ArabaHareket : MonoBehaviour
 
         if (anim != null) anim.YikamaBitti();      // YENİ
 
-        aktifHedef = cikisHedefi;
+        sira++;
         hareketEdiyor = true;
     }
 }

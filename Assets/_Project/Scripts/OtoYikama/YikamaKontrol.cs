@@ -11,6 +11,9 @@ public class YikamaKontrol : MonoBehaviour
     public FircaDondur sagFirca;
     public FircaDondur solFirca;
 
+    [Header("Su ve köpük")]
+    public ParticleSystem[] yikamaEfektleri;   // yıkama sürdükçe çalışır
+
     [Header("Karakter")]
     public GameObject player;
 
@@ -31,8 +34,7 @@ public class YikamaKontrol : MonoBehaviour
     {
         hoparlor = GetComponent<AudioSource>();
         yikamaAlani.material = bosMaterial;
-        sagFirca.Durdur();
-        solFirca.Durdur();
+        Calistir(false);
     }
 
     public void YikamayiBaslat()
@@ -42,16 +44,14 @@ public class YikamaKontrol : MonoBehaviour
 
         if (!playerIceride)
         {
-            sagFirca.Baslat();
-            solFirca.Baslat();
+            Calistir(true);
         }
     }
 
     public void YikamayiDurdur()
     {
         yikamaAktif = false;
-        sagFirca.Durdur();
-        solFirca.Durdur();
+        Calistir(false);
         yikamaAlani.material = bosMaterial;
 
         // Büyük an, büyük cevap: çan + köpük
@@ -64,13 +64,25 @@ public class YikamaKontrol : MonoBehaviour
                         Quaternion.identity);
     }
 
+    // fırçalar, ses, su ve köpük hep birlikte açılıp kapanır
+    private void Calistir(bool ac)
+    {
+        foreach (FircaDondur firca in new[] { sagFirca, solFirca })
+        {
+            if (ac) firca.Baslat(); else firca.Durdur();
+        }
+        foreach (ParticleSystem efekt in yikamaEfektleri)
+        {
+            if (ac) efekt.Play(); else efekt.Stop();
+        }
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (player != null && other.transform.root.gameObject == player)
         {
             playerIceride = true;
-            sagFirca.Durdur();   // fırça sesi de burada susuyor
-            solFirca.Durdur();
+            Calistir(false);   // fırça sesi de burada susuyor
         }
     }
 
@@ -81,8 +93,7 @@ public class YikamaKontrol : MonoBehaviour
             playerIceride = false;
             if (yikamaAktif)
             {
-                sagFirca.Baslat();
-                solFirca.Baslat();
+                Calistir(true);
             }
         }
     }
