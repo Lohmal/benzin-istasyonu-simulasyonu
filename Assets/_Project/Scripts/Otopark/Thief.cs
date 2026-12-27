@@ -12,24 +12,24 @@ public class Thief : MonoBehaviour
     [SerializeField] private int reward = 5;            // oyuncu vurunca çalınanın üstüne eklenen ödül
     [SerializeField] private int maxCoins = 3;          // en fazla kaç coin alır
     [SerializeField] private float lootDelay = 5f;      // önce biraz dolaşır, oyuncu fark etsin
-    [SerializeField] private TMP_Text label;
+    [SerializeField] protected TMP_Text label;
 
     private const float FallTime = 0.45f;
     private const float LieTime = 0.9f;
     private const float LieY = 0.45f;
     private const float LootRadius = 5f;
 
-    private NavMeshAgent agent;
+    protected NavMeshAgent agent;
     private Transform player;
     private Transform[] points;
-    private Transform[] exits;
+    protected Transform[] exits;
     private Transform lootArea;
-    private float walkSpeed;
+    protected float walkSpeed;
     private float lootTime;
     private float nextDecision;
-    private int stolenCoins;
-    private int stolenValue;
-    private bool escaping;
+    protected int stolenCoins;
+    protected int stolenValue;
+    protected bool escaping;
 
     private Vector3 pushDirection;
     private float hitTime = -1f;
@@ -58,7 +58,11 @@ public class Thief : MonoBehaviour
             Fall();
             return;
         }
+        Think();
+    }
 
+    protected virtual void Think()
+    {
         bool chased = Vector3.Distance(transform.position, player.position) < fleeRange;
         agent.speed = chased || escaping ? walkSpeed * fleeSpeed : walkSpeed;
         if (Time.time < nextDecision || agent.pathPending) return;
@@ -98,15 +102,17 @@ public class Thief : MonoBehaviour
         if (stolenCoins >= maxCoins) RunAway();
     }
 
-    private void RunAway()
+    protected void RunAway()
     {
         escaping = true;
         agent.SetDestination(Safest(exits));
     }
 
+    protected virtual string EscapeText => "Hırsız " + stolenValue + " coin çaldı!";
+
     private void Escape()
     {
-        Say("Hırsız " + stolenValue + " coin çaldı!");
+        Say(EscapeText);
         Olaylar.Bildir(Olay.HirsizKacti);
         Destroy(gameObject);
     }
@@ -201,13 +207,13 @@ public class Thief : MonoBehaviour
         return agent.remainingDistance < 0.6f;
     }
 
-    private float FlatDistance(Vector3 p)
+    protected float FlatDistance(Vector3 p)
     {
         p.y = transform.position.y;
         return Vector3.Distance(transform.position, p);
     }
 
-    private static void Say(string text)
+    protected static void Say(string text)
     {
         Juice juice = FindAnyObjectByType<Juice>();
         if (juice != null) juice.ShowBanner(text);
