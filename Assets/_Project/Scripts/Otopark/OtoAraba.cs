@@ -32,6 +32,13 @@ public class OtoAraba : MonoBehaviour
         var rb = GetComponent<Rigidbody>();
         rb.isKinematic = true;
         rb.useGravity = false;
+        // yürüme haritasında yer kaplar: hırsız ve bekçi içinden geçmesin
+        var kutu = GetComponent<BoxCollider>();
+        var engel = gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+        engel.center = kutu.center;
+        engel.size = kutu.size;
+        engel.carving = true;
+        engel.carveOnlyStationary = false;
     }
 
     void Start()

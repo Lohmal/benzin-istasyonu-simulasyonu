@@ -144,7 +144,11 @@ public class Thief : MonoBehaviour
     {
         float t = Time.time - hitTime;
         float fall = Mathf.Clamp01(t / FallTime);
-        Vector3 p = transform.position + pushDirection * ((1f - fall) * 5f * Time.deltaTime);
+        Vector3 p = transform.position;
+        Vector3 ground = new Vector3(p.x, 0.1f, p.z);
+        Vector3 push = pushDirection * ((1f - fall) * 5f * Time.deltaTime);
+        // arkasında araba ya da duvar varsa savrulmadan olduğu yere düşer
+        if (!NavMesh.Raycast(ground, ground + push, out _, NavMesh.AllAreas)) p += push;
         p.y = Mathf.Lerp(standY, LieY, fall * fall);
         transform.position = p;
         transform.rotation = Quaternion.LookRotation(-pushDirection) * Quaternion.Euler(-85f * fall * fall, 0f, 0f);
