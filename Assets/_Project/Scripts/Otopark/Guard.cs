@@ -43,7 +43,11 @@ public class Guard : MonoBehaviour
         {
             float distance = Vector3.Distance(transform.position, target.transform.position);
 
-            if (distance < 1.5f) Destroy(target);          // yakaladı
+            if (distance < 1.5f)                          // yakaladı
+            {
+                target.GetComponent<Thief>().Caught(transform.position);
+                target = null;
+            }
             else if (distance > loseRange) target = null;  // kaçırdı
             else agent.SetDestination(target.transform.position);
         }

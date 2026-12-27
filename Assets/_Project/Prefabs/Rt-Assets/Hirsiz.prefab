@@ -441,6 +441,9 @@ MonoBehaviour:
   fleeRange: 5
   fleeSpeed: 1.15
   reward: 5
+  maxCoins: 3
+  lootDelay: 5
+  label: {fileID: 3067304693328101276}
 --- !u!114 &6738222885389873941
 MonoBehaviour:
   m_ObjectHideFlags: 0

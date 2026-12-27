@@ -11,7 +11,8 @@ public class ThiefSpawner : MonoBehaviour
     }
 
     [SerializeField] private Thief thiefPrefab;
-    [SerializeField] private Transform[] gates;
+    [SerializeField] private Transform[] gates;         // hem girdikleri hem kaçtıkları yerler
+    [SerializeField] private Transform coinArea;        // çalacakları coinlerin düştüğü yer
     [SerializeField] private Transform[] patrolPoints;
     [SerializeField] private Wave[] waves;
     [SerializeField] private float repeatEvery = 45f;   // dalgalar bitince sonuncusu bu arayla tekrarlar
@@ -28,7 +29,7 @@ public class ThiefSpawner : MonoBehaviour
         {
             Transform gate = gates[i % gates.Length];
             Thief thief = Instantiate(thiefPrefab, gate.position, gate.rotation);
-            thief.Setup(patrolPoints, waves[next].speed);
+            thief.Setup(patrolPoints, gates, coinArea, waves[next].speed);
         }
 
         if (next < waves.Length - 1) next++;

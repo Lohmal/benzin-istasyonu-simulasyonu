@@ -5062,6 +5062,7 @@ MonoBehaviour:
   - {fileID: 873093630}
   - {fileID: 494960243}
   - {fileID: 1068246112}
+  coinArea: {fileID: 1706746113}
   patrolPoints:
   - {fileID: 768843580}
   - {fileID: 1062872505}
@@ -12313,7 +12314,7 @@ Transform:
   m_GameObject: {fileID: 494960242}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 6}
+  m_LocalPosition: {x: 6.133334, y: 0, z: 8.266666}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22074,7 +22075,7 @@ Transform:
   m_GameObject: {fileID: 873093629}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.3333334, y: 0, z: -2}
+  m_LocalPosition: {x: -5.7333336, y: 0, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31175,7 +31176,7 @@ Transform:
   m_GameObject: {fileID: 1068246111}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.3333334, y: 0, z: 0}
+  m_LocalPosition: {x: 6.2, y: 0, z: -10.066668}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -35970,9 +35971,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1443650607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 66, y: -55}
   m_SizeDelta: {x: 68, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1201762602
@@ -36625,9 +36626,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1443650607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 203, y: -55}
   m_SizeDelta: {x: 170, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1214103885
@@ -48004,6 +48005,11 @@ MeshFilter:
 --- !u!1 &1706746112 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3500932622907625548, guid: 16976c7070a43aa4b88ae4e134410767, type: 3}
+  m_PrefabInstance: {fileID: 2950860310464048832}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1706746113 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 416977633796367855, guid: 16976c7070a43aa4b88ae4e134410767, type: 3}
   m_PrefabInstance: {fileID: 2950860310464048832}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1707386024 stripped
