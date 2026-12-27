@@ -46,14 +46,21 @@ namespace BenzinIstasyonu
                 var h = car.GetComponent<YakitHedefi>();
                 if (!h.durdu && !car.enabled) h.durdu = true; // pompaya vardı, dolum başladı
                 if (!h.durdu || !car.enabled || h.dolasiyor) continue;
+                var trafik = car.GetComponent<TrafikAraci>();
+                trafik.Bekle = false;
 
                 foreach (var diger in dolu)
                 {
                     var o = diger.Value;
-                    if (o == null || o == car || o.enabled || !AyniSerit(diger.Key, kv.Key)) continue;
+                    if (o == null || o == car || !AyniSerit(diger.Key, kv.Key)) continue;
+                    // pompaya gelen de engel sayılır; dibine kadar sokulursa yan şeride dönemez
+                    if (o.enabled && o.GetComponent<YakitHedefi>().durdu) continue;
                     float ox = o.transform.position.x;
                     if (ox < car.transform.position.x && ox > seritBatiX + 1f)
                     {
+                        // yan şeritten gelen varsa önce o geçsin
+                        trafik.Bekle = !trafik.SeritBos(car.transform.position.x, DisSeritZ(kv.Key));
+                        if (trafik.Bekle) break;
                         h.dolasiyor = true;
                         car.SetWaypoints(DisSeritRota(kv.Key, car.transform.position.x));
                         break;

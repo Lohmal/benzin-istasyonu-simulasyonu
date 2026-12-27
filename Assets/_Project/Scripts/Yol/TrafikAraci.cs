@@ -19,6 +19,9 @@ namespace BenzinIstasyonu
         void OnEnable() => hepsi.Add(this);
         void OnDisable() => hepsi.Remove(this);
 
+        /// <summary>Yan şeride çıkmak için sırasını bekliyor.</summary>
+        public bool Bekle { get; set; }
+
         public static bool YerBos(Vector3 yer)
         {
             foreach (TrafikAraci o in hepsi)
@@ -28,6 +31,7 @@ namespace BenzinIstasyonu
 
         public bool OnuKapali()
         {
+            if (Bekle) return true;
             // istasyondan ana yola çıkan araba, yoldaki arabalara yol verir
             float z = transform.position.z;
             bool yolaCikiyor = transform.forward.z < -0.9f && z > BeklemeZ && z < BeklemeZ + 1.5f;
@@ -44,22 +48,38 @@ namespace BenzinIstasyonu
                     if (kalan > -6f && kalan < 18f) return true;
                 }
                 if (!Yolumda(o)) continue;
-                // aynı yöne giden öndekini bekler; yolları kesişen iki araba birbirini görüyorsa sadece biri bekler
-                if (Vector3.Dot(transform.forward, o.transform.forward) > 0.5f || !o.Yolumda(this) || GetInstanceID() > o.GetInstanceID()) return true;
+                // iki araba birbirini görüyorsa sadece biri bekler, yoksa ikisi de kilitlenir:
+                // aynı yöne gidiyorlarsa arkadaki, yolları kesişiyorsa kimliği büyük olan
+                if (!o.Yolumda(this)) return true;
+                bool ayniYon = Vector3.Dot(transform.forward, o.transform.forward) > 0.5f;
+                if (ayniYon ? Vector3.Dot(transform.forward + o.transform.forward, d) > 0f : GetInstanceID() > o.GetInstanceID()) return true;
             }
             return false;
+        }
+
+        /// <summary>z'deki şeritte, x'in yanında ya da ona yaklaşan başka araba yok mu? (şerit batıya akar)</summary>
+        public bool SeritBos(float x, float z)
+        {
+            foreach (TrafikAraci o in hepsi)
+            {
+                Vector3 p = o.transform.position;
+                if (o != this && Mathf.Abs(p.z - z) < 1.5f && p.x > x - 7f && p.x < x + 10f) return false;
+            }
+            return true;
         }
 
         // o araba, benim genişliğimdeki yolun hemen önünde mi? (yan dönmüşse boyu yolumu kapatır)
         bool Yolumda(TrafikAraci o)
         {
-            Vector3 d = o.transform.position - transform.position;
-            Vector3 yon = o.transform.forward;
-            float boyuna = Mathf.Abs(Vector3.Dot(transform.forward, yon)), enine = Mathf.Abs(Vector3.Dot(transform.right, yon));
-            float ileri = Vector3.Dot(transform.forward, d), yan = Mathf.Abs(Vector3.Dot(transform.right, d));
-            return ileri > 0f
-                && ileri < YariBoy + TakipBoslugu + YariBoy * boyuna + YariEn * enine
-                && yan < YariEn + YariEn * boyuna + YariBoy * enine;
+            if (Vector3.Dot(transform.forward, o.transform.position - transform.position) <= 0f) return false;
+            float yariYol = (YariBoy + TakipBoslugu) / 2f; // ortamdan burnumun önündeki boşluğa kadar
+            Vector3 d = o.transform.position - (transform.position + transform.forward * yariYol);
+            // iki dikdörtgen, dört kenar yönünden birinde bile ayrıysa kesişmez
+            return Ust(transform.forward) && Ust(transform.right) && Ust(o.transform.forward) && Ust(o.transform.right);
+
+            bool Ust(Vector3 e) => Mathf.Abs(Vector3.Dot(d, e)) <
+                yariYol * Mathf.Abs(Vector3.Dot(transform.forward, e)) + YariEn * Mathf.Abs(Vector3.Dot(transform.right, e)) +
+                YariBoy * Mathf.Abs(Vector3.Dot(o.transform.forward, e)) + YariEn * Mathf.Abs(Vector3.Dot(o.transform.right, e));
         }
     }
 }
