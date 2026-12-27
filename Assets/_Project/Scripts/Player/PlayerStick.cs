@@ -24,6 +24,9 @@ namespace BenzinIstasyonu
         // kolun omuzdan açısı: -90 öne uzanır, -170 başın üstü
         const float HoldAngle = -55f, RaisedAngle = -165f, StruckAngle = -30f;
 
+        /// <summary>Kıyafet penceresinde sopa denenirken elde görünsün.</summary>
+        public bool Goster { get; set; }
+
         BoxCarrier carrier;
         InputAction swingAction;
         Thief target;
@@ -39,10 +42,10 @@ namespace BenzinIstasyonu
         void Update()
         {
             target = NearestThief();
-            bool draw = !carrier.IsCarrying() && (target != null || swing < 1f);
+            bool draw = Goster || !carrier.IsCarrying() && (target != null || swing < 1f);
             if (stickPivot.gameObject.activeSelf != draw) stickPivot.gameObject.SetActive(draw);
             if (swing < 1f) swing += Time.deltaTime / swingTime;
-            if (!draw || swing < 1f || !swingAction.WasPressedThisFrame()) return;
+            if (!draw || Goster || swing < 1f || !swingAction.WasPressedThisFrame()) return;
 
             swing = 0f;
             if (!InRange()) return;
@@ -57,7 +60,7 @@ namespace BenzinIstasyonu
         void LateUpdate()
         {
             if (!stickPivot.gameObject.activeSelf) return;
-            float angle = swing >= 1f ? HoldAngle
+            float angle = Goster ? StruckAngle : swing >= 1f ? HoldAngle
                 : swing < 0.25f ? Mathf.Lerp(HoldAngle, RaisedAngle, swing / 0.25f)
                 : swing < 0.55f ? Mathf.Lerp(RaisedAngle, StruckAngle, (swing - 0.25f) / 0.3f)
                 : Mathf.Lerp(StruckAngle, HoldAngle, (swing - 0.55f) / 0.45f);
