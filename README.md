@@ -26,7 +26,8 @@ Low-poly bir işletme oyunu. Küçük bir benzin istasyonuyla başlıyorsun; ara
 |---|---|
 | **WASD** / ok tuşları / yere tıklama | yürü |
 | **Space** | zıpla |
-| **E** | koli al, benzin doldur, müşteriye bak, kepengi aç, hırsıza vur |
+| **E** | koli al, benzin doldur, müşteriye bak, kepengi aç |
+| **F** | sopayı salla, hırsıza vur |
 | **G** | koliyi önüne bırak |
 | **Tab** | geliştirme ağacı |
 | **Esc** | duraklat, ayarlar (ses ve grafik) |

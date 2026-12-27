@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 namespace BenzinIstasyonu
 {
     /// <summary>
-    /// Yakında hırsız varken oyuncu eline sopa alır; E ile sallar, menzildeki hırsızı devirir.
+    /// Yakında hırsız varken oyuncu eline sopa alır; F ile sallar, menzildeki hırsızı devirir.
+    /// Hırsız yokken de boşa sallanabilir.
     /// Elinde koli varken sopa çıkmaz.
     /// </summary>
     public class PlayerStick : MonoBehaviour
@@ -15,6 +16,7 @@ namespace BenzinIstasyonu
         [SerializeField] Transform stickPivot;
         [SerializeField] AudioSource speaker;
         [SerializeField] AudioClip hitSound;
+        [SerializeField] AudioClip swingSound;
 
         [Tooltip("Hırsız bu kadar yakındayken sopa ele gelir")]
         [SerializeField] float drawRange = 9f;
@@ -28,26 +30,27 @@ namespace BenzinIstasyonu
         public bool Goster { get; set; }
 
         BoxCarrier carrier;
-        InputAction swingAction;
         Thief target;
         float swing = 1f; // 0..1 sallama, 1 = bitti
 
         void Awake()
         {
             carrier = GetComponent<BoxCarrier>();
-            swingAction = InputSystem.actions.FindAction("Interact");
             stickPivot.gameObject.SetActive(false);
         }
 
         void Update()
         {
             target = NearestThief();
+            if (swing < 1f) swing += Time.deltaTime / swingTime;
+            bool swingNow = Time.timeScale > 0f && !Goster && !carrier.IsCarrying() && swing >= 1f
+                && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
+            if (swingNow) swing = 0f;
             bool draw = Goster || !carrier.IsCarrying() && (target != null || swing < 1f);
             if (stickPivot.gameObject.activeSelf != draw) stickPivot.gameObject.SetActive(draw);
-            if (swing < 1f) swing += Time.deltaTime / swingTime;
-            if (Time.timeScale == 0f || !draw || Goster || swing < 1f || !swingAction.WasPressedThisFrame()) return;
+            if (!swingNow) return;
 
-            swing = 0f;
+            speaker.PlayOneShot(swingSound);
             if (!InRange()) return;
             Vector3 look = target.transform.position - transform.position;
             look.y = 0f;
@@ -86,7 +89,7 @@ namespace BenzinIstasyonu
         void OnGUI()
         {
             if (!InRange()) return;
-            InteractHint.Draw(target.transform.position + Vector3.up * 1.2f, carrier.IsCarrying() ? "Önce koliyi bırak" : "[E] Vur");
+            InteractHint.Draw(target.transform.position + Vector3.up * 1.2f, carrier.IsCarrying() ? "Önce koliyi bırak" : "[F] Vur");
         }
     }
 }
