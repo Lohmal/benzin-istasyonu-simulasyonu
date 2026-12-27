@@ -51,12 +51,15 @@ AudioMixerController:
   m_ExposedParameters:
   - guid: b72ec965d8c930e42b24d9f14cbba461
     name: MusicVolume
+  - guid: cf527124a9ec427c9a1962a8627c3c58
+    name: AmbientVolume
   - guid: 52c3644f39cc74f46b5e9b5a63159a11
     name: SfxVolume
   m_AudioMixerGroupViews:
   - guids:
     - d70847ee0d45ab94487962b038e384ad
     - c408a328f6dca29468d57014ec3e17fa
+    - 2399b00139474be995076e052df89340
     - 54073223973a9e347be483de6283a736
     name: View
   m_CurrentViewIndex: 0
@@ -73,6 +76,7 @@ AudioMixerGroupController:
   m_Children:
   - {fileID: 9209165904488345529}
   - {fileID: -5145220406237971813}
+  - {fileID: 5145220406237971777}
   m_Volume: 57239fb8d1b7af247a6c297f06c7dc72
   m_Pitch: 47e552086aa1bd54ea01b4505635b3b7
   m_Send: 00000000000000000000000000000000
@@ -140,3 +144,36 @@ AudioMixerGroupController:
   m_Mute: 0
   m_Solo: 0
   m_BypassEffects: 0
+--- !u!243 &5145220406237971777
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Ortam
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 2399b00139474be995076e052df89340
+  m_Children: []
+  m_Volume: cf527124a9ec427c9a1962a8627c3c58
+  m_Pitch: d45b3126fd854312bbd15b9644c3d975
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 6388247664757309777}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &6388247664757309777
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: f417020ec455490392a5a14f8f6c3fac
+  m_EffectName: Attenuation
+  m_MixLevel: 6c5a1f280908458e82305c3810c6a7ad
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0

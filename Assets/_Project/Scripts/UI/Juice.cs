@@ -13,12 +13,15 @@ namespace BenzinIstasyonu
         [SerializeField] AudioClip coinClip;
         [SerializeField] AudioClip buyClip;
         [SerializeField] AudioClip ambientClip;
+        [SerializeField] AudioClip musicClip;
         [Range(0f, 1f)][SerializeField] float sfxVolume = 0.6f;
         [Range(0f, 1f)][SerializeField] float ambientVolume = 0.15f;
+        [Range(0f, 1f)][SerializeField] float musicVolume = 0.4f;
 
         // AudioMixer üzerinden ses seviyelerini kontrol etmek için hedef gruplar
         [Header("Audio Mixer")]
-        [SerializeField] AudioMixerGroup musicGroup; // Ortam/müzik sesi için Music grubu
+        [SerializeField] AudioMixerGroup musicGroup;
+        [SerializeField] AudioMixerGroup ambientGroup; // rüzgâr ve kuş sesleri
         [SerializeField] AudioMixerGroup sfxGroup;   // Coin ve satın alma efektleri için SFX grubu
 
         [SerializeField] Transform player;
@@ -45,15 +48,21 @@ namespace BenzinIstasyonu
             sfx.playOnAwake = false;
             if (sfxGroup != null) sfx.outputAudioMixerGroup = sfxGroup;
 
-            // Arka plan ambiyans sesi için AudioSource oluştur ve Music mixer grubuna bağla
-            AudioSource ambient = gameObject.AddComponent<AudioSource>();
-            ambient.clip = ambientClip;
-            ambient.loop = true;
-            ambient.volume = ambientVolume;
-            if (musicGroup != null) ambient.outputAudioMixerGroup = musicGroup;
-            ambient.Play();
+            Dongu(musicClip, musicVolume, musicGroup);
+            Dongu(ambientClip, ambientVolume, ambientGroup);
 
             if (banner != null) banner.transform.localScale = Vector3.zero;
+        }
+
+        // sürekli çalan arka plan sesi
+        void Dongu(AudioClip clip, float volume, AudioMixerGroup group)
+        {
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.loop = true;
+            source.volume = volume;
+            source.outputAudioMixerGroup = group;
+            source.Play();
         }
 
         void OnEnable()

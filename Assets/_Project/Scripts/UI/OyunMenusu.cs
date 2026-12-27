@@ -153,10 +153,11 @@ namespace BenzinIstasyonu
         // ses ayarı kayıt değil, kalsın
         static void KaydiSil()
         {
-            float muzik = PlayerPrefs.GetFloat("music", 0.8f), efekt = PlayerPrefs.GetFloat("sfx", 0.8f);
+            float muzik = PlayerPrefs.GetFloat("music", 0.8f), efekt = PlayerPrefs.GetFloat("sfx", 0.8f), ortam = PlayerPrefs.GetFloat("ambient", 0.8f);
             PlayerPrefs.DeleteAll();
             PlayerPrefs.SetFloat("music", muzik);
             PlayerPrefs.SetFloat("sfx", efekt);
+            PlayerPrefs.SetFloat("ambient", ortam);
             CoinWallet.RestoreCoins(0);
             PlayerPrefs.Save();
         }

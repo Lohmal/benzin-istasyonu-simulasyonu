@@ -8,34 +8,30 @@ namespace BenzinIstasyonu
     {
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider ambientSlider;
         [SerializeField] private Slider sfxSlider;
 
         void Start()
         {
-            // Kayýtlý deðeri getir; ilk açýlýþta 0.8 olsun
+            // KayÄ±tlÄ± deÄŸeri getir; ilk aÃ§Ä±lÄ±ÅŸta 0.8 olsun
             musicSlider.value = PlayerPrefs.GetFloat("music", 0.8f);
+            ambientSlider.value = PlayerPrefs.GetFloat("ambient", 0.8f);
             sfxSlider.value = PlayerPrefs.GetFloat("sfx", 0.8f);
 
             SetMusic(musicSlider.value);
+            SetAmbient(ambientSlider.value);
             SetSfx(sfxSlider.value);
         }
 
-        public void SetMusic(float value)
-        {
-            mixer.SetFloat("MusicVolume", ToDecibels(value));
-            PlayerPrefs.SetFloat("music", value);
-        }
+        public void SetMusic(float value) => Ayarla("MusicVolume", "music", value);
+        public void SetAmbient(float value) => Ayarla("AmbientVolume", "ambient", value);
+        public void SetSfx(float value) => Ayarla("SfxVolume", "sfx", value);
 
-        public void SetSfx(float value)
+        void Ayarla(string parametre, string anahtar, float value)
         {
-            mixer.SetFloat("SfxVolume", ToDecibels(value));
-            PlayerPrefs.SetFloat("sfx", value);
-        }
-
-        float ToDecibels(float value)
-        {
-            // 0 verildiðinde log10(-sonsuz) hatasý olmamasý için alt sýnýr 0.0001f
-            return Mathf.Log10(Mathf.Max(value, 0.0001f)) * 20f;
+            // 0'Ä±n logaritmasÄ± sonsuz, o yÃ¼zden alt sÄ±nÄ±r 0.0001
+            mixer.SetFloat(parametre, Mathf.Log10(Mathf.Max(value, 0.0001f)) * 20f);
+            PlayerPrefs.SetFloat(anahtar, value);
         }
     }
 }
