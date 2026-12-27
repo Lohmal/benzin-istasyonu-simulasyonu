@@ -55,6 +55,24 @@ namespace BenzinIstasyonu
         public bool Bought => PlayerPrefs.GetInt("bi_satin_" + id, 0) == 1;
         public bool Available => !Bought && (previous == null || previous.Bought);
 
+        public static void GunBasiKaydet()
+        {
+            foreach (PurchasePad pad in Object.FindObjectsByType<PurchasePad>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                PlayerPrefs.SetInt("bi_gunbasi_satin_" + pad.id, pad.Bought ? 1 : 0);
+                PlayerPrefs.SetInt("bi_gunbasi_odenen_" + pad.id, pad.Paid);
+            }
+        }
+
+        public static void GunBasinaDon()
+        {
+            foreach (PurchasePad pad in Object.FindObjectsByType<PurchasePad>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                PlayerPrefs.SetInt("bi_satin_" + pad.id, PlayerPrefs.GetInt("bi_gunbasi_satin_" + pad.id, 0));
+                PlayerPrefs.SetInt("bi_odenen_" + pad.id, PlayerPrefs.GetInt("bi_gunbasi_odenen_" + pad.id, 0));
+            }
+        }
+
         int Paid
         {
             get => PlayerPrefs.GetInt("bi_odenen_" + id, 0);

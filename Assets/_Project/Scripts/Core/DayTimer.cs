@@ -18,6 +18,8 @@ namespace BenzinIstasyonu
         [SerializeField] Juice juice;
 
         public const string DayKey = "bi_gun";
+        const string SnapshotDayKey = "bi_gunbasi_gun";
+        const string SnapshotCoinsKey = "bi_gunbasi_para";
 
         float timeLeft;
         int earned;     // bu gün kazanılan coin (harcamalar düşülmez)
@@ -26,6 +28,14 @@ namespace BenzinIstasyonu
 
         void Start()
         {
+            int gun = PlayerPrefs.GetInt(DayKey, 1);
+            if (PlayerPrefs.GetInt(SnapshotDayKey, 0) != gun)
+            {
+                PlayerPrefs.SetInt(SnapshotCoinsKey, CoinWallet.Coins);
+                PurchasePad.GunBasiKaydet();
+                PlayerPrefs.SetInt(SnapshotDayKey, gun);
+                PlayerPrefs.Save();
+            }
             timeLeft = dayLength;
             lastCoins = CoinWallet.Coins;
             DayEvents.Pick(PlayerPrefs.GetInt(DayKey, 1));
@@ -55,6 +65,21 @@ namespace BenzinIstasyonu
             over = true;
             Time.timeScale = 0f; // dünya durur; panel kendi saatiyle (Unscaled Time) oynar
             dayOverPanel.Show(PlayerPrefs.GetInt(DayKey, 1), earned);
+        }
+
+        public void DuserekGunuBitir()
+        {
+            if (over) return;
+            over = true;
+            Time.timeScale = 0f;
+            dayOverPanel.ShowFall();
+        }
+
+        public static void GunBasiniGeriYukle()
+        {
+            PurchasePad.GunBasinaDon();
+            CoinWallet.RestoreCoins(PlayerPrefs.GetInt(SnapshotCoinsKey, 0));
+            PlayerPrefs.Save();
         }
 
         void ShowTime()

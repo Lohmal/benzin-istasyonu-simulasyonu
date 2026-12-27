@@ -37,6 +37,13 @@ namespace BenzinIstasyonu
 
         static void Save() => PlayerPrefs.SetInt(SaveKey, Coins);
 
+        public static void RestoreCoins(int amount)
+        {
+            Coins = amount;
+            Save();
+            Changed?.Invoke(Coins);
+        }
+
         // Play'e her girişte bakiye kayıttan gelir (Editör menüsü: Benzin İstasyonu > Kaydı Sil).
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void LoadOnPlay()
