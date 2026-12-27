@@ -29,6 +29,7 @@ namespace BenzinIstasyonu
         {
             Olay.MusteriKizdi => -0.12f,
             Olay.HirsizKacti => -0.3f,
+            Olay.CakmakBekliyor => -0.1f,
             Olay.HirsizYakalandi => 0.15f,
             Olay.YagTemizlendi => 0.08f,
             Olay.KoliTeslim => 0f,

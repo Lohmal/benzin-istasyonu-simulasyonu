@@ -16,6 +16,9 @@ public class LighterNPC : MonoBehaviour
     [Tooltip("Gün başladıktan kaç saniye sonra gelir")]
     [SerializeField] private float arriveDelay = 40f;
 
+    [Tooltip("Çakmağı yanarken her bu kadar saniyede bir yıldız düşer")]
+    [SerializeField] private float penaltyInterval = 10f;
+
     [Header("Çakmak ve uyarı")]
     [SerializeField] private GameObject warningIconObj;        // başının üstündeki rozet
     [SerializeField] private GameObject lighterObj;            // elindeki yanan çakmak
@@ -24,7 +27,7 @@ public class LighterNPC : MonoBehaviour
     [Header("UI bildirimi")]
     [SerializeField] private GameObject warningBannerObj;
     [SerializeField] private TMP_Text warningBannerText;
-    [SerializeField] private string enterWarningMessage = "Benzinliğe çakmak giremez! Hemen uzaklaştır!";
+    [SerializeField] private string enterWarningMessage = "Benzinliğe çakmak giremez! Uzaklaştırmazsan yıldızın düşer.";
 
     [Header("Uzaklaştırma rotası (kenardan dolaşma)")]
     [SerializeField] private NavMeshAgent agent;
@@ -52,7 +55,17 @@ public class LighterNPC : MonoBehaviour
         SetLighter(true);
         SetBanner(true, enterWarningMessage);
 
-        while (!PlayerNear() || Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame) yield return null;
+        float penaltyTimer = penaltyInterval;
+        while (Time.timeScale == 0f || !PlayerNear() || Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            penaltyTimer -= Time.deltaTime;
+            if (penaltyTimer <= 0f)
+            {
+                penaltyTimer = penaltyInterval;
+                BenzinIstasyonu.Olaylar.Bildir(BenzinIstasyonu.Olay.CakmakBekliyor);
+            }
+            yield return null;
+        }
 
         SetLighter(false);
         SetBanner(true, "Teşekkürler, çakmaklı kişi gidiyor.");

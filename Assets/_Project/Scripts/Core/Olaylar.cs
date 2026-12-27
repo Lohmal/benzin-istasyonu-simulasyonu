@@ -3,7 +3,8 @@ namespace BenzinIstasyonu
     public enum Olay
     {
         BenzinDoldu, MarketSatisi, KafeSatisi, ArabaYikandi, ArabaSarjOldu,
-        HirsizYakalandi, HirsizKacti, KoliTeslim, YagTemizlendi, MusteriKizdi
+        HirsizYakalandi, HirsizKacti, KoliTeslim, YagTemizlendi, MusteriKizdi,
+        CakmakBekliyor
     }
 
     /// <summary>
