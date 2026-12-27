@@ -35,6 +35,9 @@ namespace BenzinIstasyonu
         [Tooltip("\"+10\" yazısının malzemesi (dış çizgili)")]
         [SerializeField] Material floatTextMaterial;
 
+        [Tooltip("\"+10\" yazısının yanındaki coin")]
+        [SerializeField] Sprite coinIcon;
+
         [SerializeField] Color floatTextColor = new Color(1f, 0.83f, 0.2f);
 
         AudioSource sfx;
@@ -124,17 +127,22 @@ namespace BenzinIstasyonu
             var tmp = go.AddComponent<TMPro.TextMeshPro>();
             tmp.text = text;
             tmp.fontSize = 7f;
-            tmp.fontStyle = TMPro.FontStyles.Bold;
             tmp.alignment = TMPro.TextAlignmentOptions.Center;
             if (floatTextMaterial != null) tmp.fontSharedMaterial = floatTextMaterial;
+            var icon = new GameObject("Coin").AddComponent<SpriteRenderer>();
+            icon.sprite = coinIcon;
+            icon.transform.SetParent(go.transform, false);
+            icon.transform.localPosition = Vector3.left * (tmp.GetPreferredValues().x / 2f + 0.35f);
+            icon.transform.localScale = Vector3.one * 0.6f / coinIcon.bounds.size.y;
             Camera cam = Camera.main;
-            yield return Tween(0.6f, e =>
+            yield return Tween(0.8f, e =>
             {
                 go.transform.position = position + Vector3.up * (0.8f * e);
                 if (cam != null) go.transform.rotation = cam.transform.rotation;
                 Color c = floatTextColor;
                 c.a = 1f - e * e;
                 tmp.color = c;
+                icon.color = new Color(1f, 1f, 1f, c.a);
             });
             Destroy(go);
         }

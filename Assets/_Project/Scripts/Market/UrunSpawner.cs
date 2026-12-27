@@ -11,8 +11,7 @@ public class UrunSpawner : MonoBehaviour
     [Header("Stok")]
     [Tooltip("Yeni oyunda rafta kaç ürün olsun")]
     [SerializeField] private int baslangicStok = 5;
-    [Tooltip("\"Raf 3/10\" yazan yazılar")]
-    [SerializeField] private TMPro.TMP_Text[] stokYazilari;
+    [SerializeField] private StokTabelasi[] stokTabelalari;
 
     [Tooltip("Raftaki bütün ürünlerin kökü; stok sayılmayan dekor ürünler de stokla birlikte azalır")]
     [SerializeField] private Transform rafUrunKoku;
@@ -67,11 +66,7 @@ public class UrunSpawner : MonoBehaviour
         // 101 ile atlayarak seç: raf bir uçtan değil her yerinden seyrelsin
         int gorunen = hazirUrunler.Count == 0 ? 0 : dekorUrunler.Count * Stok / hazirUrunler.Count;
         for (int i = 0; i < dekorUrunler.Count; i++) dekorUrunler[i].SetActive(i * 101 % dekorUrunler.Count < gorunen);
-        foreach (TMPro.TMP_Text yazi in stokYazilari)
-        {
-            if (yazi == null) continue;
-            yazi.text = Stok == 0 ? "Raf boş!\n<size=70%>Depodan koli getir</size>" : "Raf " + Stok + "/" + hazirUrunler.Count;
-        }
+        foreach (StokTabelasi tabela in stokTabelalari) tabela.Goster(Stok, hazirUrunler.Count);
     }
 
     void Update()

@@ -78,7 +78,7 @@ namespace BenzinIstasyonu
                 // Kafe / istasyon kasası
                 var cashier = col.GetComponentInParent<CashierStation>();
                 if (cashier != null)
-                    return "Kasada coin oluştu";
+                    return "Kafede coin oluştu";
 
                 // Market kasası
                 var market = col.GetComponentInParent<Market.MarketCashierStation>();
@@ -88,8 +88,11 @@ namespace BenzinIstasyonu
                 // Kapı / bariyer
                 var gate = col.GetComponentInParent<GateTrigger>();
                 if (gate != null)
-                    return "Kapıda coin oluştu";
+                    return "Otoparkta coin oluştu";
             }
+
+            for (Transform t = transform.parent; t != null; t = t.parent)
+                if (t.name == "Zone_Market") return "Markette coin oluştu";
 
             if (transform.parent != null)
                 return $"{transform.parent.name}'da coin oluştu";
