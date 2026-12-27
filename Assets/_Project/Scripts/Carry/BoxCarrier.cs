@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using BenzinIstasyonu;   // PlayerMovement bu namespace'in içinde
@@ -8,8 +9,11 @@ public class BoxCarrier : MonoBehaviour
     [SerializeField] private Transform carryPoint;           // kutunun duracağı yer, kafanın üstü
     [SerializeField] private float putDownDistance = 1.1f;   // kutuyu ne kadar önüme koyayım
 
-    private ProductBox carried;      // elimdeki kutu, null ise elim boş
-    private ProductBox nearbyBox;    // yanımda duran kutu, E'ye basınca bu alınıyor
+    // elimdeki kutular, alttan üste. geliştirme ağacından kapasite alınca birden fazla olabiliyor
+    private readonly List<ProductBox> carried = new List<ProductBox>();
+    private readonly List<ProductBox> nearby = new List<ProductBox>();   // yanımda duran kutular
+
+    public int Kapasite { get; set; } = 1;
     private PlayerMovement movement; // ağır kolide hızı ve zıplamayı düşürmek için
 
     private InputAction pickUpAction;
@@ -48,38 +52,50 @@ public class BoxCarrier : MonoBehaviour
             return;
         }
 
-        // E: elim boşsa ve yanımda kutu varsa al
+        // E: elimde yer varsa ve yanımda kutu varsa al
         // elim doluyken E'ye bir şey yapmıyorum, benzin doldurma vs. E'yi kullanabilsin
         if (pickUpAction == null || !pickUpAction.WasPressedThisFrame()) return;
-        if (IsCarrying()) return;
-        if (nearbyBox == null) return;
-        if (!nearbyBox.CanBePickedUp()) return;
+        ProductBox box = NearbyBox();
+        if (box == null) return;
 
-        carried = nearbyBox;
-        nearbyBox = null;
-        carried.PickUp(carryPoint);
-        SetWeight(carried);
-        carried.PlayPickUpSound();
-        
+        // yeni kutu en üste gelsin
+        float height = 0f;
+        foreach (ProductBox b in carried) height += b.HalfHeight() * 2f;
+        if (carried.Count > 0) height += box.HalfHeight() - carried[0].HalfHeight();
+
+        nearby.Remove(box);
+        carried.Add(box);
+        box.PickUp(carryPoint);
+        box.transform.position += Vector3.up * height;
+        UpdateWeight();
+        box.PlayPickUpSound();
     }
 
     public bool IsCarrying()
     {
-        return carried != null;
+        return carried.Count > 0;
+    }
+
+    // alınabilecek kutu: elim doluysa ya da yanımda yoksa null
+    private ProductBox NearbyBox()
+    {
+        nearby.RemoveAll(b => b == null);
+        if (carried.Count >= Kapasite) return null;
+        return nearby.Find(b => b.CanBePickedUp());
     }
 
     // bir kutunun alma alanına girince onu aklımda tutuyorum
     void OnTriggerEnter(Collider other)
     {
         ProductBox box = other.GetComponent<ProductBox>();
-        if (box != null) nearbyBox = box;
+        if (box != null && !nearby.Contains(box)) nearby.Add(box);
     }
 
     // alandan çıkınca unutuyorum
     void OnTriggerExit(Collider other)
     {
         ProductBox box = other.GetComponent<ProductBox>();
-        if (box != null && box == nearbyBox) nearbyBox = null;
+        if (box != null) nearby.Remove(box);
     }
 
     // ipucu yazıları. elim doluysa sol altta G, boşsa kutunun üstünde E (ağırsa yanında yazıyor)
@@ -87,13 +103,15 @@ public class BoxCarrier : MonoBehaviour
     {
         if (IsCarrying())
         {
-            InteractHint.DrawCorner("[G] Bırak");
+            InteractHint.DrawCorner(Kapasite > 1 ? "[G] Bırak (" + carried.Count + "/" + Kapasite + ")" : "[G] Bırak");
         }
-        else if (nearbyBox != null && nearbyBox.CanBePickedUp())
+
+        ProductBox box = NearbyBox();
+        if (box != null)
         {
             string text = "[E] Al";
-            if (nearbyBox.Label() != "") text += " (" + nearbyBox.Label() + ")";
-            InteractHint.Draw(nearbyBox.transform.position + Vector3.up * 0.6f, text);
+            if (box.Label() != "") text += " (" + box.Label() + ")";
+            InteractHint.Draw(box.transform.position + Vector3.up * 0.6f, text);
         }
     }
 
@@ -103,13 +121,12 @@ public class BoxCarrier : MonoBehaviour
         if (!IsCarrying()) return;
 
         // kolinin altı yerden 0.3 m yukarıda olsun, büyük küçük her koli aynı yükseklikten düşsün
-        float height = carried.HalfHeight() + 0.3f;
+        ProductBox box = HandOver();   // en üstteki
+        float height = box.HalfHeight() + 0.3f;
         Vector3 spot = transform.position + transform.forward * putDownDistance + Vector3.up * height;
         Quaternion facing = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);  // kutu benim baktığım yöne dönük dursun
 
-        carried.PutDown(spot, facing);
-        carried = null;
-        ClearWeight();
+        box.PutDown(spot, facing);
     }
 
     // yağ gibi şeyler de bunu çağırıyor
@@ -117,33 +134,29 @@ public class BoxCarrier : MonoBehaviour
     {
         if (!IsCarrying()) return;
 
-        carried.Drop();
-        carried = null;
-        ClearWeight();
+        while (IsCarrying()) HandOver().Drop();
     }
 
-    // raf teslim alanı bunu çağırıyor, kutuyu verip elimi boşaltıyor
+    // en üstteki kutuyu verir. raf teslim alanı elim boşalana kadar çağırıyor
     public ProductBox HandOver()
     {
-        ProductBox box = carried;
-        carried = null;
-        ClearWeight();
+        ProductBox box = carried[carried.Count - 1];
+        carried.RemoveAt(carried.Count - 1);
+        UpdateWeight();
         return box;
     }
 
-    // elimdeki kolinin ağırlığını karaktere yansıtıyorum
-    private void SetWeight(ProductBox box)
+    // elimdeki en ağır kolinin etkisini karaktere yansıtıyorum. elim boşsa normale dönüyor
+    private void UpdateWeight()
     {
         if (movement == null) return;
-        movement.SpeedMultiplier = box.SpeedMultiplier();
-        movement.JumpMultiplier = box.JumpMultiplier();
-    }
-
-    // elim boşaldı, normale dön
-    private void ClearWeight()
-    {
-        if (movement == null) return;
-        movement.SpeedMultiplier = 1f;
-        movement.JumpMultiplier = 1f;
+        float speed = 1f, jump = 1f;
+        foreach (ProductBox b in carried)
+        {
+            speed = Mathf.Min(speed, b.SpeedMultiplier());
+            jump = Mathf.Min(jump, b.JumpMultiplier());
+        }
+        movement.SpeedMultiplier = speed;
+        movement.JumpMultiplier = jump;
     }
 }

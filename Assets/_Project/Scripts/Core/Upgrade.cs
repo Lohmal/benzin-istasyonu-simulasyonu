@@ -3,8 +3,8 @@ using UnityEngine;
 namespace BenzinIstasyonu
 {
     /// <summary>
-    /// Satın alma kutucuğunun açtığı yükseltme. Açıldığında oyuncunun koşma hızını
-    /// ve oto yıkamanın hızını çarpanlarla artırır; kapanınca geri alır.
+    /// Geliştirme ağacından alınan yükseltme. Açıldığında oyuncunun koşma hızını, taşıyabildiği
+    /// koli sayısını ve oto yıkamanın hızını artırır; kapanınca geri alır.
     /// </summary>
     public class Upgrade : MonoBehaviour
     {
@@ -14,13 +14,19 @@ namespace BenzinIstasyonu
         [Tooltip("Oto yıkama süresi bu sayıya bölünür (1 = değişmez)")]
         [SerializeField] float washSpeed = 1f;
 
+        [Tooltip("Oyuncunun aynı anda taşıyabileceği fazladan koli")]
+        [SerializeField] int carryBonus;
+
         PlayerMovement player;
+        BoxCarrier carrier;
         ArabaSpawner wash;
 
         void OnEnable()
         {
             player = FindAnyObjectByType<PlayerMovement>();
             if (player != null) player.UpgradeMultiplier *= playerSpeed;
+            carrier = FindAnyObjectByType<BoxCarrier>();
+            if (carrier != null) carrier.Kapasite += carryBonus;
             wash = FindAnyObjectByType<ArabaSpawner>(FindObjectsInactive.Include);
             if (wash != null) wash.yikamaSuresi /= washSpeed;
         }
@@ -28,6 +34,7 @@ namespace BenzinIstasyonu
         void OnDisable()
         {
             if (player != null) player.UpgradeMultiplier /= playerSpeed;
+            if (carrier != null) carrier.Kapasite -= carryBonus;
             if (wash != null) wash.yikamaSuresi *= washSpeed;
         }
     }
