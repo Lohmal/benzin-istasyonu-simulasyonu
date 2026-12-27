@@ -39,7 +39,7 @@ namespace BenzinIstasyonu
             if (dustu) DayTimer.GunBasiniGeriYukle();
             else PlayerPrefs.SetInt(DayTimer.DayKey, PlayerPrefs.GetInt(DayTimer.DayKey, 1) + 1);
             PlayerPrefs.Save();
-            Time.timeScale = 1f; // DayTimer durdurmuştu; sahne yeniden yüklense de timeScale kalır
+            Duraklatma.Sifirla(); // DayTimer durdurmuştu; sahne yeniden yüklense de timeScale kalır
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }

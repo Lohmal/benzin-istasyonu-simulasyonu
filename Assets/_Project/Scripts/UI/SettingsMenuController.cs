@@ -1,12 +1,16 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace BenzinIstasyonu
 {
+    // Esc tuşunu OyunMenusu yönetir
     public class SettingsMenuController : MonoBehaviour
     {
+        const string Pencere = "ayarlar";
+
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private bool pauseGameWhenOpen = true;
+
+        public bool Acik => settingsPanel != null && settingsPanel.activeSelf;
 
         void Start()
         {
@@ -14,31 +18,17 @@ namespace BenzinIstasyonu
             {
                 settingsPanel.SetActive(false);
             }
-
-            if (pauseGameWhenOpen)
-            {
-                Time.timeScale = 1f;
-            }
-        }
-
-        void Update()
-        {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                ToggleSettings();
-            }
         }
 
         public void ToggleSettings()
         {
             if (settingsPanel == null) return;
 
-            bool nextState = !settingsPanel.activeSelf;
-            settingsPanel.SetActive(nextState);
+            settingsPanel.SetActive(!settingsPanel.activeSelf);
 
             if (pauseGameWhenOpen)
             {
-                Time.timeScale = nextState ? 0f : 1f;
+                Duraklatma.Ayarla(Pencere, settingsPanel.activeSelf);
             }
         }
     }

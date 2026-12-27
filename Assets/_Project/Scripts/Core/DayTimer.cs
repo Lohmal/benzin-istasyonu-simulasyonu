@@ -63,7 +63,7 @@ namespace BenzinIstasyonu
         {
             if (over) return;
             over = true;
-            Time.timeScale = 0f; // dünya durur; panel kendi saatiyle (Unscaled Time) oynar
+            Duraklatma.Ayarla("gunsonu", true); // dünya durur; panel kendi saatiyle (Unscaled Time) oynar
             dayOverPanel.Show(PlayerPrefs.GetInt(DayKey, 1), earned);
         }
 
@@ -71,7 +71,7 @@ namespace BenzinIstasyonu
         {
             if (over) return;
             over = true;
-            Time.timeScale = 0f;
+            Duraklatma.Ayarla("gunsonu", true);
             dayOverPanel.ShowFall();
         }
 
