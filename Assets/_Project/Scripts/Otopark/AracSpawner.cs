@@ -7,6 +7,8 @@ public class AracSpawner : MonoBehaviour
     [Tooltip("Doluysa her araba bunlardan rastgele seçilir")]
     public GameObject[] aracPrefablari;
     public Transform[] yol;            // sırayla: kapı önü, kapıdan sonra, park yeri, çıkış
+    [Tooltip("İkinci park yerinin rotası; yol ile aynı uzunlukta olmalı")]
+    public Transform[] yol2;
     public Transform dogmaNoktasi;
     public float araliksn = 6f;
     public int maxAraba = 5;
@@ -26,6 +28,7 @@ public class AracSpawner : MonoBehaviour
             GameObject arac = Instantiate(prefab, dogmaNoktasi.position, dogmaNoktasi.rotation);
             var oto = arac.GetComponent<OtoAraba>();
             oto.yol = yol;
+            oto.yol2 = yol2;
             aktif++;
             StartCoroutine(Takip(arac));
         }

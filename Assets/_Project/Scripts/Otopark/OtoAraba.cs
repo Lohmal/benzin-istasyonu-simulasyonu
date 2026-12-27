@@ -5,6 +5,7 @@ using UnityEngine;
 public class OtoAraba : MonoBehaviour
 {
     [HideInInspector] public Transform[] yol;
+    [HideInInspector] public Transform[] yol2;  // ikinci park yerine giden rota (aynı uzunlukta)
 
     public float hiz = 5f;
     public float donusHizi = 120f;
@@ -15,8 +16,12 @@ public class OtoAraba : MonoBehaviour
     [Tooltip("Park yeri doluyken bu noktada bekler")]
     public int bekleIndex = 0;
 
-    // tek park yeri var: aynı anda tek araba girsin
-    static OtoAraba parktaki;
+    // her park yerine aynı anda tek araba girsin
+    static readonly OtoAraba[] parktaki = new OtoAraba[2];
+    int yerim = -1;
+
+    // giriş ve çıkış yolları kesişiyor: park koridorunda aynı anda tek araba hareket eder
+    static OtoAraba koridordaki;
 
     void Awake()
     {
@@ -39,6 +44,8 @@ public class OtoAraba : MonoBehaviour
 
             while (Vector3.Distance(transform.position, hedef) > 0.3f)
             {
+                if (i <= bekleIndex && SiradaOnuDolu()) { yield return null; continue; }
+
                 Vector3 yon = hedef - transform.position;
                 Quaternion bakis = Quaternion.LookRotation(yon);
                 transform.rotation = Quaternion.RotateTowards(
@@ -50,17 +57,41 @@ public class OtoAraba : MonoBehaviour
 
             if (i == bekleIndex)
             {
-                while (parktaki != null && parktaki != this) yield return null;
-                parktaki = this;
+                int yerSayisi = yol2 != null && yol2.Length == yol.Length ? 2 : 1;
+                while (yerim < 0)
+                {
+                    for (int y = 0; y < yerSayisi && yerim < 0; y++)
+                        if (parktaki[y] == null) { parktaki[y] = this; yerim = y; }
+                    if (yerim < 0) yield return null;
+                }
+                if (yerim == 1) yol = yol2;
+                while (koridordaki != null) yield return null;
+                koridordaki = this;
             }
             if (i == kapiOnuIndex) yield return new WaitForSeconds(kapiBeklemeSuresi);
             if (i == parkIndex)
             {
+                koridordaki = null;
                 yield return new WaitForSeconds(parkSuresi);
-                parktaki = null; // çıkış şeridi ayrı, sıradaki araba girebilir
+                while (koridordaki != null) yield return null;
+                koridordaki = this;
+                parktaki[yerim] = null;
             }
+            if (i == parkIndex + 3) koridordaki = null; // çıkış şeridine vardı, sıradaki girebilir
         }
 
         Destroy(gameObject);
+    }
+
+    // girişte bekleyen arabanın arkasında dur
+    bool SiradaOnuDolu()
+    {
+        foreach (OtoAraba o in FindObjectsByType<OtoAraba>(FindObjectsSortMode.None))
+        {
+            if (o == this) continue;
+            Vector3 d = o.transform.position - transform.position;
+            if (d.magnitude < 6f && Vector3.Dot(transform.forward, d.normalized) > 0.95f) return true;
+        }
+        return false;
     }
 }
