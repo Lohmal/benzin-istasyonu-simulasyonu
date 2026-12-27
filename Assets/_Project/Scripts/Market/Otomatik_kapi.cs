@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class OtomatikKapi : MonoBehaviour
@@ -12,7 +13,7 @@ public class OtomatikKapi : MonoBehaviour
     [SerializeField] string oyuncuTag = "Player";
 
     Vector3 solKapali, sagKapali, solAcik, sagAcik;
-    int icerideKisiSayisi = 0;
+    readonly HashSet<Collider> icerdekiler = new HashSet<Collider>();
 
     void Start()
     {
@@ -26,7 +27,9 @@ public class OtomatikKapi : MonoBehaviour
 
     void Update()
     {
-        bool acik = icerideKisiSayisi > 0;
+        // kapının önünde kaybolan (giden müşteri, yakalanan hırsız) kapıyı açık bırakmasın
+        icerdekiler.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+        bool acik = icerdekiler.Count > 0;
 
         Vector3 solHedef = acik ? solAcik : solKapali;
         Vector3 sagHedef = acik ? sagAcik : sagKapali;
@@ -41,18 +44,19 @@ public class OtomatikKapi : MonoBehaviour
     {
         return other.CompareTag(oyuncuTag)
             || other.GetComponentInParent<Market.MarketCustomerHareket>() != null
-            || other.GetComponentInParent<BenzinIstasyonu.DepoWorker>() != null; // depo görevlisi koli taşırken
+            || other.GetComponentInParent<BenzinIstasyonu.DepoWorker>() != null // depo görevlisi koli taşırken
+            || other.GetComponentInParent<Thief>() != null
+            || other.GetComponentInParent<Guard>() != null;
     }
 
     void OnTriggerEnter(Collider other)
     {
         if (GecerliMi(other))
-            icerideKisiSayisi++;
+            icerdekiler.Add(other);
     }
 
     void OnTriggerExit(Collider other)
     {
-        if (GecerliMi(other))
-            icerideKisiSayisi = Mathf.Max(0, icerideKisiSayisi - 1);
+        icerdekiler.Remove(other);
     }
 }
