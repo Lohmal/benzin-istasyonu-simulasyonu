@@ -10,6 +10,8 @@ public class BoxType : ScriptableObject
     [SerializeField] private float jumpMultiplier = 1f;     // taşırken zıplama çarpanı
     [SerializeField] private int coins = 2;                 // rafa teslim edilince kaç coin düşer
 
+    [SerializeField] private int products = 3;              // market rafına kaç ürün koyar
+
     // başka scriptler okuyabilir ama değiştiremez
     public string Label()
     {
@@ -29,5 +31,10 @@ public class BoxType : ScriptableObject
     public int Coins()
     {
         return coins;
+    }
+
+    public int Products()
+    {
+        return products;
     }
 }

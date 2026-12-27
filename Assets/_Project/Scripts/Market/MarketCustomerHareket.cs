@@ -52,6 +52,8 @@ namespace Market
         [SerializeField] BenzinIstasyonu.WorldProgressBar progressBar;
         [Tooltip("Başının üstündeki \"Tıkla\" ipucu (opsiyonel)")]
         [SerializeField] GameObject hint;
+        [Tooltip("Raf boşsa başının üstünde çıkan kızgın yüz")]
+        [SerializeField] GameObject kizginIkon;
 
         [Header("Ayarlar")]
         [SerializeField] float walkSpeed = 1.8f;
@@ -88,6 +90,7 @@ namespace Market
             agent.updateRotation = false;
             ShowProgress(false);
             ShowHint(false);
+            if (kizginIkon != null) kizginIkon.SetActive(false);
         }
 
         void Start()
@@ -123,7 +126,11 @@ namespace Market
                         {
                             if (rafUrunu.HazirUrunlerKullaniliyor)
                             {
-                                if (hazirRafSecildi) rafUrunu.HazirUrunuAl(arkaYuzSecildi);
+                                if (!rafUrunu.HazirUrunuAl(arkaYuzSecildi) && !rafUrunu.HazirUrunuAl(!arkaYuzSecildi))
+                                {
+                                    KizginCik();
+                                    break;
+                                }
                             }
                             else rafUrunu.UrunuAl();
                         }
@@ -259,8 +266,18 @@ namespace Market
             durum = Durum.Yuruyor;
         }
 
+        // raf boş: hiçbir şey almadan, kasaya uğramadan çıkar
+        void KizginCik()
+        {
+            if (kizginIkon != null) kizginIkon.SetActive(true);
+            durum = Durum.Cikiyor;
+            hedefGonderildi = false;
+            yolHatasiBildirildi = false;
+        }
+
         void Uzaklas()
         {
+            if (kizginIkon != null) kizginIkon.SetActive(false);
             if (agent.isOnNavMesh)
             {
                 agent.isStopped = true;

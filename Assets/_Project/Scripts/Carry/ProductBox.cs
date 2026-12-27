@@ -41,6 +41,11 @@ public class ProductBox : MonoBehaviour
         return type != null ? type.Coins() : 1;
     }
 
+    public int Products()
+    {
+        return type != null ? type.Products() : 1;
+    }
+
     public string Label()
     {
         return type != null ? type.Label() : "";
