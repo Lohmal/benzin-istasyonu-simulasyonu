@@ -1,12 +1,16 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class CameraZone : MonoBehaviour
 {
     [SerializeField] private GameObject zoneCamera;
 
+    [Tooltip("Oyuncu bu alandayken gizlenen tabela, tente gibi ön cephe parçaları")]
+    [SerializeField] private Renderer[] hideWhileInside;
+
     void Start()
     {
-        // Inspector'dan atanmad�ysa sahnedeki CM_ZoneCamera'y� otomatik bulur
+        // Inspector'dan atanmadıysa sahnedeki CM_ZoneCamera'yı otomatik bulur
         if (zoneCamera == null)
         {
             GameObject foundCam = GameObject.Find("CM_ZoneCamera");
@@ -25,6 +29,7 @@ public class CameraZone : MonoBehaviour
         {
             zoneCamera.SetActive(true);
         }
+        HideFront(true);
     }
 
     void OnTriggerExit(Collider other)
@@ -35,5 +40,13 @@ public class CameraZone : MonoBehaviour
         {
             zoneCamera.SetActive(false);
         }
+        HideFront(false);
+    }
+
+    // gölgesi kalsın, içerinin ışığı birden değişmesin
+    void HideFront(bool hide)
+    {
+        foreach (Renderer r in hideWhileInside)
+            r.shadowCastingMode = hide ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
     }
 }
