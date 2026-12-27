@@ -20,7 +20,6 @@ public class UrunSpawner : MonoBehaviour
     private const string StokKey = "bi_stok";
     private readonly List<GameObject> hazirUrunler = new List<GameObject>();
     private readonly List<GameObject> dekorUrunler = new List<GameObject>();
-    private GameObject kasaIcinSecilenUrun;
     public bool HazirUrunlerKullaniliyor =>
         (onYuzUrunleri != null && onYuzUrunleri.Length > 0) ||
         (arkaYuzUrunleri != null && arkaYuzUrunleri.Length > 0);
@@ -107,36 +106,34 @@ public class UrunSpawner : MonoBehaviour
         return false;
     }
 
-    // raftan bir ürün alır; o yüz boşsa false
-    public bool HazirUrunuAl(bool arkaYuz)
+    // raftan bir ürün alır ve onu döndürür; o yüz boşsa null
+    public GameObject HazirUrunuAl(bool arkaYuz)
     {
         GameObject[] urunler = arkaYuz ? arkaYuzUrunleri : onYuzUrunleri;
-        if (urunler == null) return false;
+        if (urunler == null) return null;
 
         int sayi = 0;
         foreach (GameObject urun in urunler)
             if (urun != null && urun.activeInHierarchy) sayi++;
-        if (sayi == 0) return false;
+        if (sayi == 0) return null;
 
         int secim = Random.Range(0, sayi);
         foreach (GameObject urun in urunler)
         {
             if (urun == null || !urun.activeInHierarchy) continue;
             if (secim-- != 0) continue;
-            kasaIcinSecilenUrun = urun;
             urun.SetActive(false);
             StokDegisti();
-            return true;
+            return urun;
         }
-        return false;
+        return null;
     }
 
-    public GameObject KasadaUrunGoster(Transform nokta)
+    // müşterinin raftan aldığı ürünün kopyasını kasaya koyar
+    public GameObject KasadaUrunGoster(GameObject kaynak, Transform nokta)
     {
-        if (nokta == null || kasaIcinSecilenUrun == null) return null;
+        if (nokta == null || kaynak == null) return null;
 
-        GameObject kaynak = kasaIcinSecilenUrun;
-        kasaIcinSecilenUrun = null;
         GameObject gorsel = Instantiate(kaynak, nokta.position, nokta.rotation);
         gorsel.transform.localScale = kaynak.transform.lossyScale;
         foreach (MonoBehaviour bilesen in gorsel.GetComponentsInChildren<MonoBehaviour>(true))

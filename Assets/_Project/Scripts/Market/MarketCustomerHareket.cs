@@ -73,6 +73,7 @@ namespace Market
         NavMeshAgent agent;
         bool hedefGonderildi;
         bool yolHatasiBildirildi;
+        GameObject alinanUrun;    // raftan aldığım; başka müşterininkiyle karışmasın
         GameObject kasadakiUrun;
 
         public bool IsWaiting => durum == Durum.Kasada;
@@ -114,7 +115,7 @@ namespace Market
                     {
                         if (hedefIndex == path.Length - 1 && rafUrunu != null && kasadakiUrun == null)
                         {
-                            kasadakiUrun = rafUrunu.KasadaUrunGoster(kasaUrunNoktasi);
+                            kasadakiUrun = rafUrunu.KasadaUrunGoster(alinanUrun, kasaUrunNoktasi);
                             if (kasadakiUrun != null && kasaUrunSesi != null)
                                 kasaUrunSesi.Play();
                         }
@@ -126,7 +127,9 @@ namespace Market
                         {
                             if (rafUrunu.HazirUrunlerKullaniliyor)
                             {
-                                if (!rafUrunu.HazirUrunuAl(arkaYuzSecildi) && !rafUrunu.HazirUrunuAl(!arkaYuzSecildi))
+                                alinanUrun = rafUrunu.HazirUrunuAl(arkaYuzSecildi);
+                                if (alinanUrun == null) alinanUrun = rafUrunu.HazirUrunuAl(!arkaYuzSecildi);
+                                if (alinanUrun == null)
                                 {
                                     KizginCik();
                                     break;
