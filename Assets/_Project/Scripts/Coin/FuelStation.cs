@@ -34,6 +34,11 @@ namespace BenzinIstasyonu
         [SerializeField] Olay bitinceOlay = Olay.BenzinDoldu;
         [SerializeField] int coinCarpani = 1;
 
+        [Header("Ses")]
+        [Tooltip("Klibi dolum sesi, döngülü")]
+        [SerializeField] AudioSource ses;
+        [SerializeField] AudioClip kizginSes;
+
         [Header("UI Bildirim Adı")]
         [Tooltip("Sol bildirim listesinde görünecek isim (Örn: Benzin Pompası 1'de coin oluştu)")]
         [SerializeField] private string alertLocationName = "Benzin Pompası 1'de coin oluştu";
@@ -60,6 +65,7 @@ namespace BenzinIstasyonu
         {
             isFinishedForThisCar = true;
             carFollower.enabled = true;
+            ses.PlayOneShot(kizginSes);
         }
 
         /// <summary>Oyuncunun 'E' ile etkileşime girebileceği mesafe.</summary>
@@ -189,6 +195,7 @@ namespace BenzinIstasyonu
         {
             isFueling = true;
             timer = 0f;
+            ses.Play();
             Debug.Log("⛽ Benzin dolumu BAŞLADI!");
         }
 
@@ -199,6 +206,7 @@ namespace BenzinIstasyonu
         {
             isFueling = false;
             isFueled = true;
+            ses.Stop();
             isFinishedForThisCar = true; // Bu araba için işlem tamamlandı
 
             Debug.Log("✅ Benzin DOLDU! Coin düşürülüyor...");
@@ -252,6 +260,7 @@ namespace BenzinIstasyonu
         /// </summary>
         public void ResetFuelArea()
         {
+            if (isFueling) ses.Stop();
             isCarInZone = false;
             isFueling = false;
             isFueled = false;

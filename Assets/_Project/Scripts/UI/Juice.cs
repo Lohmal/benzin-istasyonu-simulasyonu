@@ -49,6 +49,7 @@ namespace BenzinIstasyonu
             // Efekt sesleri (coin, satın alma) için AudioSource oluştur ve SFX mixer grubuna bağla
             sfx = gameObject.AddComponent<AudioSource>();
             sfx.playOnAwake = false;
+            sfx.ignoreListenerPause = true; // ağaç açıkken de satın alma sesi duyulsun
             if (sfxGroup != null) sfx.outputAudioMixerGroup = sfxGroup;
 
             Dongu(musicClip, musicVolume, musicGroup);
@@ -63,6 +64,7 @@ namespace BenzinIstasyonu
             AudioSource source = gameObject.AddComponent<AudioSource>();
             source.clip = clip;
             source.loop = true;
+            source.ignoreListenerPause = true;
             source.volume = volume;
             source.outputAudioMixerGroup = group;
             source.Play();

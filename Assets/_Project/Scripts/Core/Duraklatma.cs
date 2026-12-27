@@ -15,6 +15,7 @@ namespace BenzinIstasyonu
         {
             if (durdur) acik.Add(pencere); else acik.Remove(pencere);
             Time.timeScale = acik.Count > 0 ? 0f : 1f;
+            AudioListener.pause = acik.Count > 0; // dolum, fırça gibi dünya sesleri de dursun
         }
 
         public static bool AcikMi(string pencere) => acik.Contains(pencere);
@@ -25,6 +26,7 @@ namespace BenzinIstasyonu
         {
             acik.Clear();
             Time.timeScale = 1f;
+            AudioListener.pause = false;
         }
     }
 }
